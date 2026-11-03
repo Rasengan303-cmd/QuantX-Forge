@@ -1,5 +1,5 @@
-const leadForm = document.querySelector("#lead-form");
-const formStatus = document.querySelector("#form-status");
+const leadForm = document.querySelector("#leadForm");
+const formStatus = document.querySelector("#formMessage");
 
 if (leadForm && formStatus) {
   leadForm.addEventListener("submit", async (event) => {
@@ -8,6 +8,12 @@ if (leadForm && formStatus) {
     const submitButton = leadForm.querySelector('[type="submit"]');
     const formData = new FormData(leadForm);
     const data = Object.fromEntries(formData.entries());
+
+    // Match the backend's expected email field.
+    data.email = data.contact;
+
+    // FormData returns checkbox values as "on" when checked.
+    data.marketing_consent = formData.has("marketing_consent");
 
     formStatus.textContent = "Sending…";
     if (submitButton) submitButton.disabled = true;
