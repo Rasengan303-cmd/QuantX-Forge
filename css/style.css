@@ -743,10 +743,25 @@ h2 {
     width: 100%;
 }
 
+.field-error {
+    display: none;
+    margin: 6px 0 0;
+    color: #f87171;
+    font-size: 12px;
+}
+
+.field-error.visible {
+    display: block;
+}
+
 .form-message {
     margin: 12px 0 0;
     color: var(--green);
     font-size: 12px;
+}
+
+.form-message.error {
+    color: #f87171;
 }
 
 .form-privacy {
