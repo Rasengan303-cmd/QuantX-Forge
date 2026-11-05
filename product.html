@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Product | QuantX Forge</title><link rel="icon" href="assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="css/style.css">
+  <style>
+    .product-page{max-width:850px;margin:0 auto;padding:110px 0}.product-page-image{width:100%;max-height:460px;object-fit:cover;border:1px solid var(--border);border-radius:12px;margin:28px 0}.blog-content{color:var(--muted);font-size:16px}.blog-content h2,.blog-content h3{color:var(--text);margin-top:35px}.blog-content a{color:var(--blue);text-decoration:underline}.product-error{text-align:center;color:var(--muted)}
+    @media(max-width:700px){.product-page{padding:70px 0}.blog-content{font-size:14px}}
+  </style>
+</head>
+<body><main class="container product-page" id="productPage"><p class="product-error">Loading product…</p></main>
+<script>
+  const page = document.getElementById("productPage");
+  const slug = new URLSearchParams(location.search).get("slug");
+  function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[c]); }
+  function safeBlog(html) {
+    const template = document.createElement("template"); template.innerHTML = html || "";
+    template.content.querySelectorAll("script,style,iframe,object,embed,form").forEach((node) => node.remove());
+    template.content.querySelectorAll("*").forEach((node) => [...node.attributes].forEach((attribute) => {
+      if (attribute.name.toLowerCase().startsWith("on") || (["href", "src"].includes(attribute.name) && /^(javascript|data):/i.test(attribute.value))) node.removeAttribute(attribute.name);
+    }));
+    return template.innerHTML;
+  }
+  if (!slug) page.innerHTML = '<p class="product-error">Product not found.</p><p><a class="product-link" href="index.html#products">← Back to products</a></p>';
+  else fetch(`/api/products/${encodeURIComponent(slug)}`).then((response) => { if (!response.ok) throw new Error(); return response.json(); }).then(({ product }) => {
+    document.title = `${product.name} | QuantX Forge`;
+    page.innerHTML = `<a class="product-link" href="index.html#products">← Back to products</a><div class="eyebrow" style="margin-top:35px"><span class="eyebrow-line"></span>PRODUCT DOCUMENTATION</div><h1>${escapeHtml(product.name)}</h1>${product.image_url ? `<img class="product-page-image" src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.name)}">` : ""}<p class="section-description">${escapeHtml(product.summary)}</p><article class="blog-content">${safeBlog(product.blog_html)}</article>`;
+  }).catch(() => { page.innerHTML = '<p class="product-error">This product could not be found.</p><p><a class="product-link" href="index.html#products">← Back to products</a></p>'; });
+</script></body></html>

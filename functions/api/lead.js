@@ -7,11 +7,18 @@ export async function onRequestPost({ request, env }) {
         const interest = String(data.interest || "").trim();
         const marketingConsent = data.marketing_consent === true;
 
-        if (!name || !email || !interest) {
+        const emailParts = email.toLowerCase().split("@");
+        const validEmail = emailParts.length === 2 &&
+            /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/i.test(emailParts[0]) &&
+            /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i.test(emailParts[1]) &&
+            emailParts[1] !== "bufmail.com" &&
+            !emailParts[0].startsWith(".") && !emailParts[0].endsWith(".") && !emailParts[0].includes("..");
+
+        if (!name || !validEmail || !interest) {
             return Response.json(
                 {
                     ok: false,
-                    error: "Please provide your name, email, and product of interest."
+                    error: "Please enter a valid email id and provide your name and product of interest."
                 },
                 { status: 400 }
             );
