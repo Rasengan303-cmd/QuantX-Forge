@@ -8,6 +8,12 @@ CREATE TABLE IF NOT EXISTS products (
     image_url   TEXT NOT NULL,
     summary     TEXT NOT NULL,
     blog_html   TEXT NOT NULL,
+    platform    TEXT NOT NULL DEFAULT 'MT5',
+    version     TEXT NOT NULL DEFAULT '1.0.0',
+    images_json TEXT NOT NULL DEFAULT '[]',
+    ea_file_url TEXT,
+    pricing_json TEXT NOT NULL DEFAULT '{}',
+    is_free     INTEGER NOT NULL DEFAULT 0,
     status      TEXT NOT NULL DEFAULT 'active',
     created_at  TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at  TEXT NOT NULL DEFAULT (datetime('now'))

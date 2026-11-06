@@ -1,1 +1,45 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Products | QuantX Forge</title><link rel="stylesheet" href="css/admin.css"></head><body><main class="admin-shell"><header class="admin-header"><div><div class="brand">QuantX <strong>Forge</strong></div><h1>Products</h1><p class="muted">Manage your public product catalogue.</p></div><div class="actions"><a class="button" href="editor.html">Add product</a><button class="button secondary" id="logout">Log out</button></div></header><section class="card"><p class="notice" id="notice"></p><div class="table-wrap"><table class="products-table"><thead><tr><th>Image</th><th>Product</th><th>Status</th><th>Updated</th><th>Actions</th></tr></thead><tbody id="products"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div></section></main><script type="module">import {requireSession,logout} from "./js/auth.js";await requireSession();document.getElementById("logout").onclick=logout;const target=document.getElementById("products"),notice=document.getElementById("notice");const esc=(v)=>String(v??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[c]);async function load(){const response=await fetch("/api/products?all=true",{credentials:"same-origin"});if(response.status===401){location.href="/admin/";return}const {products=[]}=await response.json();target.innerHTML=products.length?products.map((p)=>`<tr><td><img class="thumb" src="${esc(p.image_url)}" alt=""></td><td><strong>${esc(p.name)}</strong><br><span class="muted">${esc(p.slug)}</span></td><td><span class="status ${p.status==="draft"?"draft":""}">${esc(p.status)}</span></td><td class="muted">${new Date(p.updated_at).toLocaleDateString()}</td><td><div class="actions"><a class="button secondary" href="editor.html?slug=${encodeURIComponent(p.slug)}">Edit</a><button class="button danger" data-slug="${esc(p.slug)}">Delete</button></div></td></tr>`).join(""):'<tr><td colspan="5" class="empty">No products yet. Add your first product.</td></tr>';target.querySelectorAll("[data-slug]").forEach((button)=>button.onclick=async()=>{if(!confirm("Delete this product? This cannot be undone."))return;button.disabled=true;const response=await fetch(`/api/products/${encodeURIComponent(button.dataset.slug)}`,{method:"DELETE",credentials:"same-origin"});if(response.ok)load();else{notice.textContent="Could not delete the product.";button.disabled=false;}});}load();</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Products | QuantX Forge</title><link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <main class="admin-shell">
+    <header class="admin-header">
+      <div><div class="brand">QuantX <strong>Forge</strong></div><h1>All products</h1><p class="muted">Select a product to read, edit, or delete it.</p></div>
+      <div class="actions"><a class="button" href="editor.html">Add product</a><button class="button secondary" id="logout">Log out</button></div>
+    </header>
+    <p class="notice" id="notice" role="alert"></p>
+    <section class="product-admin-grid" id="products"><div class="card empty">Loading products…</div></section>
+    <section class="card product-detail" id="detail" hidden></section>
+  </main>
+  <script type="module">
+    import { requireSession, logout } from "./js/auth.js";
+    await requireSession();
+    document.getElementById("logout").onclick = logout;
+    const productsTarget = document.getElementById("products");
+    const detail = document.getElementById("detail");
+    const notice = document.getElementById("notice");
+    const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[c]);
+    const parse = (value, fallback) => { try { return JSON.parse(value || ""); } catch { return fallback; } };
+    let products = [];
+    async function load() {
+      const response = await fetch("/api/products?all=true", { credentials: "same-origin" });
+      if (response.status === 401) { location.href = "/admin/"; return; }
+      const result = await response.json(); products = result.products || [];
+      productsTarget.innerHTML = products.length ? products.map((p) => `<button class="admin-product-card" data-slug="${esc(p.slug)}"><img src="${esc(p.image_url)}" alt=""><span class="admin-product-card-body"><strong>${esc(p.name)}</strong><small>${esc(p.platform || "MT5")} · v${esc(p.version || "1.0.0")}</small><em class="status ${p.status === "draft" ? "draft" : ""}">${esc(p.status)}</em></span></button>`).join("") : '<div class="card empty">No products yet. Click “Add product” to create one.</div>';
+      productsTarget.querySelectorAll("[data-slug]").forEach((card) => card.onclick = () => showDetail(card.dataset.slug));
+    }
+    async function showDetail(slug) {
+      const product = products.find((item) => item.slug === slug); if (!product) return;
+      const images = parse(product.images_json, product.image_url ? [product.image_url] : []);
+      detail.hidden = false;
+      detail.innerHTML = `<div class="detail-header"><div><span class="eyebrow">PRODUCT DETAILS</span><h2>${esc(product.name)}</h2><p class="muted">${esc(product.platform || "MT5")} · Version ${esc(product.version || "1.0.0")}</p></div><div class="actions"><a class="button" href="editor.html?slug=${encodeURIComponent(product.slug)}">Edit</a><button class="button danger" id="deleteProduct">Delete</button></div></div><div class="detail-meta"><span>${images.length} image${images.length === 1 ? "" : "s"}</span><span>${product.is_free ? "Free" : "Paid product"}</span><span>${esc(product.status)}</span></div><div class="blog-preview">${product.blog_html || "<p>No blog content.</p>"}</div><p class="muted">Summary: ${esc(product.summary)}</p>${product.ea_file_url ? `<p><a class="product-link" href="${esc(product.ea_file_url)}" target="_blank" rel="noopener">Download EA ZIP</a></p>` : ""}`;
+      detail.querySelector("#deleteProduct").onclick = async () => { if (!confirm("Delete this product? This cannot be undone.")) return; const response = await fetch(`/api/products/${encodeURIComponent(product.slug)}`, { method: "DELETE", credentials: "same-origin" }); if (response.ok) { detail.hidden = true; load(); } else notice.textContent = "Could not delete the product."; };
+      detail.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    load().catch(() => { notice.textContent = "Could not load products."; });
+  </script>
+</body>
+</html>

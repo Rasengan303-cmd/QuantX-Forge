@@ -19,15 +19,18 @@ export async function onRequestPut({ request, params, env }) {
     const auth = await requireAuth(request, env);
     if (!auth) return Response.json({ ok: false, error: "Unauthorized." }, { status: 401 });
 
-    const { name, image_url, summary, blog_html, status } = await request.json();
+    const { name, image_url, summary, blog_html, platform, version, images, ea_file_url, pricing, is_free, status } = await request.json();
     const normalizedStatus = status === "draft" ? "draft" : "active";
-    if (!name || !image_url || !summary || !blog_html) {
+    const normalizedPlatform = ["MT4", "MT5", "BOTH"].includes(platform) ? platform : "MT5";
+    const imageList = Array.isArray(images) ? images.filter((item) => typeof item === "string" && item.trim()) : [image_url];
+    const pricingData = pricing && typeof pricing === "object" ? pricing : {};
+    if (!name || !imageList.length || !summary || !blog_html || !version) {
       return Response.json({ ok: false, error: "All fields are required." }, { status: 400 });
     }
 
     const result = await env.DB.prepare(
-      "UPDATE products SET name = ?, image_url = ?, summary = ?, blog_html = ?, status = ?, updated_at = datetime('now') WHERE slug = ?"
-    ).bind(String(name).trim(), String(image_url), String(summary).trim(), String(blog_html), normalizedStatus, params.slug).run();
+      "UPDATE products SET name = ?, image_url = ?, summary = ?, blog_html = ?, platform = ?, version = ?, images_json = ?, ea_file_url = ?, pricing_json = ?, is_free = ?, status = ?, updated_at = datetime('now') WHERE slug = ?"
+    ).bind(String(name).trim(), imageList[0], String(summary).trim(), String(blog_html), normalizedPlatform, String(version).trim(), JSON.stringify(imageList), ea_file_url || null, JSON.stringify(pricingData), is_free ? 1 : 0, normalizedStatus, params.slug).run();
 
     if (result.meta.changes === 0) {
       return Response.json({ ok: false, error: "Product not found." }, { status: 404 });
