@@ -55,27 +55,6 @@ export async function onRequestPost({ request, env }) {
             );
         }
 
-        // Email is a secondary notification. Its failure should not
-        // mark the inquiry as failed after Telegram has received it.
-        try {
-            await fetch("https://api.resend.com/emails", {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${env.RESEND_API_KEY}`,
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    from: env.FROM_EMAIL,
-                    to: [env.TO_EMAIL],
-                    subject: "New QuantX Forge website inquiry",
-                    text: details
-                })
-            });
-        } catch {
-            // Telegram already received the inquiry.
-            // Email delivery can be checked and fixed separately.
-        }
-
         return Response.json({ ok: true });
     } catch {
         return Response.json(
