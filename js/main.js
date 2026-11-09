@@ -23,6 +23,9 @@ const formStatus = document.querySelector("#formMessage");
 if (leadForm && formStatus) {
   const emailInput = leadForm.querySelector('[name="contact"]');
   const emailError = document.getElementById("emailError");
+  const phoneCountry = leadForm.querySelector('[name="phone_country"]');
+  const phoneInput = leadForm.querySelector('[name="phone_number"]');
+  const phoneError = document.getElementById("phoneError");
 
   leadForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -41,6 +44,7 @@ if (leadForm && formStatus) {
       if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i.test(domain)) return false;
       return !invalidEmailDomains.has(domain);
     };
+    const isValidPhone = (value) => /^\d{6,15}$/.test(value.replace(/[\s().-]/g, ""));
 
     // Reset errors
     emailError.classList.remove("visible");
@@ -58,6 +62,14 @@ if (leadForm && formStatus) {
       emailInput.removeAttribute("aria-invalid");
     }
 
+    if (!isValidPhone(phoneInput.value)) {
+      phoneError.classList.add("visible");
+      phoneInput.setAttribute("aria-invalid", "true");
+      hasError = true;
+    } else {
+      phoneInput.removeAttribute("aria-invalid");
+    }
+
     if (!consentBox.checked) {
       consentError.classList.add("visible");
       hasError = true;
@@ -73,6 +85,9 @@ if (leadForm && formStatus) {
 
     // FormData returns checkbox values as "on" when checked.
     data.marketing_consent = formData.has("marketing_consent");
+    data.phone = `${data.phone_country}${data.phone_number.replace(/[\s().-]/g, "")}`;
+    delete data.phone_country;
+    delete data.phone_number;
 
     formStatus.textContent = "Sending…";
     if (submitButton) submitButton.disabled = true;
@@ -109,6 +124,14 @@ if (leadForm && formStatus) {
   emailInput.addEventListener("input", () => {
     emailError.classList.remove("visible");
     emailInput.removeAttribute("aria-invalid");
+  });
+  phoneInput.addEventListener("invalid", () => {
+    phoneError.classList.add("visible");
+    phoneInput.setAttribute("aria-invalid", "true");
+  });
+  phoneInput.addEventListener("input", () => {
+    phoneError.classList.remove("visible");
+    phoneInput.removeAttribute("aria-invalid");
   });
 }
 

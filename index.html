@@ -375,13 +375,21 @@
                         </div>
 
                         <div class="form-field">
-                            <label for="leadInterest">Product of interest</label>
-                            <select id="leadInterest" name="interest" required>
-                                <option value="">Choose a product</option>
-                                <option value="Gold trading EA">Gold Trading EA</option>
-                                <option value="Upcoming products">Upcoming products</option>
-                                <option value="General information">General information</option>
-                            </select>
+                            <label for="leadPhone">Phone Number <span class="required-mark">*</span></label>
+                            <div class="phone-input-row">
+                                <select id="phoneCountry" name="phone_country" aria-label="Country code" required>
+                                    <option value="+91" selected>🇮🇳 +91</option>
+                                    <option value="+1">🇺🇸 +1</option>
+                                    <option value="+44">🇬🇧 +44</option>
+                                    <option value="+971">🇦🇪 +971</option>
+                                    <option value="+61">🇦🇺 +61</option>
+                                    <option value="+1">🇨🇦 +1</option>
+                                    <option value="+49">🇩🇪 +49</option>
+                                    <option value="+65">🇸🇬 +65</option>
+                                </select>
+                                <input id="leadPhone" name="phone_number" type="tel" inputmode="numeric" maxlength="15" placeholder="Phone number" required>
+                            </div>
+                            <p class="field-error" id="phoneError">Please enter a valid phone number</p>
                         </div>
 
                         <label class="consent-option">

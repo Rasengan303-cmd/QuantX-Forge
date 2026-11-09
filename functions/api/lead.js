@@ -4,7 +4,7 @@ export async function onRequestPost({ request, env }) {
 
         const name = String(data.name || "").trim();
         const email = String(data.email || "").trim();
-        const interest = String(data.interest || "").trim();
+        const phone = String(data.phone || "").trim();
         const marketingConsent = data.marketing_consent === true;
 
         const emailParts = email.toLowerCase().split("@");
@@ -13,12 +13,13 @@ export async function onRequestPost({ request, env }) {
             /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i.test(emailParts[1]) &&
             emailParts[1] !== "bufmail.com" &&
             !emailParts[0].startsWith(".") && !emailParts[0].endsWith(".") && !emailParts[0].includes("..");
+        const validPhone = /^\+\d{7,19}$/.test(phone);
 
-        if (!name || !validEmail || !interest) {
+        if (!name || !validEmail || !validPhone) {
             return Response.json(
                 {
                     ok: false,
-                    error: "Please enter a valid email id and provide your name and product of interest."
+                    error: "Please provide your name, a valid email id, and a valid phone number."
                 },
                 { status: 400 }
             );
@@ -28,7 +29,7 @@ export async function onRequestPost({ request, env }) {
             "New QuantX Forge website inquiry",
             `Name: ${name}`,
             `Email: ${email}`,
-            `Product of interest: ${interest}`,
+            `Phone: ${phone}`,
             `Agreed to marketing updates: ${marketingConsent ? "Yes" : "No"}`
         ].join("\n");
 

@@ -4,26 +4,21 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Product | QuantX Forge</title><link rel="icon" href="assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="css/style.css">
   <style>
-    .product-page{max-width:850px;margin:0 auto;padding:110px 0}.product-page-image{width:100%;max-height:460px;object-fit:cover;border:1px solid var(--border);border-radius:12px;margin:28px 0}.blog-content{color:var(--muted);font-size:16px}.blog-content h2,.blog-content h3{color:var(--text);margin-top:35px}.blog-content a{color:var(--blue);text-decoration:underline}.product-error{text-align:center;color:var(--muted)}
-    @media(max-width:700px){.product-page{padding:70px 0}.blog-content{font-size:14px}}
+    .product-page{max-width:850px;margin:0 auto;padding:110px 0}.product-carousel{position:relative;margin:28px 0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#0b1423}.product-carousel-viewport{height:460px}.product-carousel-viewport img{display:block;width:100%;height:100%;object-fit:cover}.carousel-button{position:absolute;top:50%;z-index:2;display:grid;place-items:center;width:42px;height:42px;border:1px solid #d9e8ff88;border-radius:50%;background:#080d18cc;color:#fff;font-size:30px;line-height:1;cursor:pointer;transform:translateY(-50%)}.carousel-button:hover{background:var(--blue);color:#06111f}.carousel-button.previous{left:16px}.carousel-button.next{right:16px}.carousel-dots{position:absolute;right:0;bottom:16px;left:0;display:flex;justify-content:center;gap:8px}.carousel-dot{width:9px;height:9px;padding:0;border:1px solid #fff;border-radius:50%;background:transparent;cursor:pointer}.carousel-dot.active{background:#fff}.blog-content{color:var(--muted);font-size:16px}.blog-content h2,.blog-content h3{color:var(--text);margin-top:35px}.blog-content a{color:var(--blue);text-decoration:underline}.blog-content img{max-width:100%;height:auto}.product-error{text-align:center;color:var(--muted)}@media(max-width:700px){.product-page{padding:70px 0}.product-carousel-viewport{height:280px}.blog-content{font-size:14px}.carousel-button{width:36px;height:36px;font-size:25px}}
   </style>
 </head>
-<body><main class="container product-page" id="productPage"><p class="product-error">Loading product…</p></main>
-<script>
-  const page = document.getElementById("productPage");
-  const slug = new URLSearchParams(location.search).get("slug");
-  function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[c]); }
-  function safeBlog(html) {
-    const template = document.createElement("template"); template.innerHTML = html || "";
-    template.content.querySelectorAll("script,style,iframe,object,embed,form").forEach((node) => node.remove());
-    template.content.querySelectorAll("*").forEach((node) => [...node.attributes].forEach((attribute) => {
-      if (attribute.name.toLowerCase().startsWith("on") || (["href", "src"].includes(attribute.name) && /^(javascript|data):/i.test(attribute.value))) node.removeAttribute(attribute.name);
-    }));
-    return template.innerHTML;
-  }
-  if (!slug) page.innerHTML = '<p class="product-error">Product not found.</p><p><a class="product-link" href="index.html#products">← Back to products</a></p>';
-  else fetch(`/api/products/${encodeURIComponent(slug)}`).then((response) => { if (!response.ok) throw new Error(); return response.json(); }).then(({ product }) => {
-    document.title = `${product.name} | QuantX Forge`;
-    page.innerHTML = `<a class="product-link" href="index.html#products">← Back to products</a><div class="eyebrow" style="margin-top:35px"><span class="eyebrow-line"></span>PRODUCT DOCUMENTATION</div><h1>${escapeHtml(product.name)}</h1>${product.image_url ? `<img class="product-page-image" src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.name)}">` : ""}<p class="section-description">${escapeHtml(product.summary)}</p><article class="blog-content">${safeBlog(product.blog_html)}</article>`;
-  }).catch(() => { page.innerHTML = '<p class="product-error">This product could not be found.</p><p><a class="product-link" href="index.html#products">← Back to products</a></p>'; });
-</script></body></html>
+<body>
+  <main class="container product-page" id="productPage"><p class="product-error">Loading product…</p></main>
+  <script>
+    const page = document.getElementById("productPage");
+    const slug = new URLSearchParams(location.search).get("slug");
+    const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[c]);
+    const parseImages = (value, fallback) => { try { const images = JSON.parse(value || "[]"); return Array.isArray(images) && images.length ? images : fallback; } catch { return fallback; } };
+    function safeBlog(html) { const template = document.createElement("template"); template.innerHTML = html || ""; template.content.querySelectorAll("script,style,iframe,object,embed,form").forEach((node) => node.remove()); template.content.querySelectorAll("*").forEach((node) => [...node.attributes].forEach((attribute) => { if (attribute.name.toLowerCase().startsWith("on") || (["href", "src"].includes(attribute.name) && /^(javascript|data):/i.test(attribute.value))) node.removeAttribute(attribute.name); })); return template.innerHTML; }
+    function carousel(images, name) { const safeImages = images.map((image) => escapeHtml(image)); return `<div class="product-carousel" aria-label="${escapeHtml(name)} images"><div class="product-carousel-viewport"><img id="carouselImage" src="${safeImages[0]}" alt="${escapeHtml(name)} image 1"></div>${safeImages.length > 1 ? `<button class="carousel-button previous" type="button" aria-label="Previous image">‹</button><button class="carousel-button next" type="button" aria-label="Next image">›</button><div class="carousel-dots">${safeImages.map((_, index) => `<button class="carousel-dot${index === 0 ? " active" : ""}" type="button" data-slide="${index}" aria-label="Show image ${index + 1}"></button>`).join("")}</div>` : ""}</div>`; }
+    function setupCarousel(images, name) { if (images.length < 2) return; let current = 0; const image = document.getElementById("carouselImage"); const dots = [...document.querySelectorAll("[data-slide]")]; const show = (index) => { current = (index + images.length) % images.length; image.src = images[current]; image.alt = `${name} image ${current + 1}`; dots.forEach((dot, dotIndex) => dot.classList.toggle("active", dotIndex === current)); }; document.querySelector(".carousel-button.previous").onclick = () => show(current - 1); document.querySelector(".carousel-button.next").onclick = () => show(current + 1); dots.forEach((dot) => dot.onclick = () => show(Number(dot.dataset.slide))); document.querySelector(".product-carousel").onkeydown = (event) => { if (event.key === "ArrowLeft") show(current - 1); if (event.key === "ArrowRight") show(current + 1); }; }
+    if (!slug) page.innerHTML = '<p class="product-error">Product not found.</p><p><a class="product-link" href="index.html#products">← Back to products</a></p>';
+    else fetch(`/api/products/${encodeURIComponent(slug)}`).then((response) => { if (!response.ok) throw new Error(); return response.json(); }).then(({ product }) => { const images = parseImages(product.images_json, product.image_url ? [product.image_url] : []); document.title = `${product.name} | QuantX Forge`; page.innerHTML = `<a class="product-link" href="index.html#products">← Back to products</a><div class="eyebrow" style="margin-top:35px"><span class="eyebrow-line"></span>PRODUCT DOCUMENTATION</div><h1>${escapeHtml(product.name)}</h1>${carousel(images, product.name)}<p class="section-description">${escapeHtml(product.summary)}</p><article class="blog-content">${safeBlog(product.blog_html)}</article>`; const carouselElement = document.querySelector(".product-carousel"); if (carouselElement) carouselElement.tabIndex = 0; setupCarousel(images, product.name); }).catch(() => { page.innerHTML = '<p class="product-error">This product could not be found.</p><p><a class="product-link" href="index.html#products">← Back to products</a></p>'; });
+  </script>
+</body>
+</html>
