@@ -146,7 +146,7 @@ function escapeHtml(value) {
 }
 
 if (productGrid) {
-  fetch("/api/products")
+  fetch("/api/products?limit=12")
     .then((response) => {
       if (!response.ok) throw new Error("Product request failed");
       return response.json();

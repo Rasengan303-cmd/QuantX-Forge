@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>All Products | QuantX Forge</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="css/style.css">
+  <style>
+    .all-products-page{padding:55px 0 100px}.products-page-header{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:45px}.products-page-header h1{margin:18px 0 0;font-size:clamp(38px,5vw,60px)}.products-page-header p{max-width:420px;margin:0;color:var(--muted);font-size:14px}.pagination{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:45px}.page-button{min-width:38px;height:38px;padding:0 11px;border:1px solid var(--border);border-radius:6px;background:#0e1727;color:#c6d7ec;cursor:pointer}.page-button:hover,.page-button.active{border-color:var(--blue);background:var(--blue);color:#06111f}.page-ellipsis{padding:0 4px;color:var(--muted)}.products-page-empty{grid-column:1/-1;padding:60px;text-align:center;color:var(--muted)}@media(max-width:700px){.all-products-page{padding:35px 0 70px}.products-page-header{display:block}.products-page-header p{margin-top:18px}}
+  </style>
+</head>
+<body>
+  <main class="container all-products-page">
+    <header class="products-page-header"><div><a class="product-link" href="index.html">← Back to home</a><div class="eyebrow" style="margin-top:35px"><span class="eyebrow-line"></span>QUANTX / CATALOGUE</div><h1>All <span class="text-blue">products.</span></h1></div><p>Browse our complete collection of automated trading systems and open any product to read its documentation.</p></header>
+    <section class="product-grid" id="allProductGrid" aria-live="polite"><p class="products-page-empty">Loading products…</p></section>
+    <nav class="pagination" id="pagination" aria-label="Product pages"></nav>
+  </main>
+  <script>
+    const grid = document.getElementById("allProductGrid"), pagination = document.getElementById("pagination");
+    const page = Math.max(1, Number.parseInt(new URLSearchParams(location.search).get("page") || "1", 10));
+    const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[c]);
+    function renderProducts(products) { if (!products.length) { grid.innerHTML = '<p class="products-page-empty">No products are available yet.</p>'; return; } grid.innerHTML = products.map((product, index) => { const image = product.image_url ? `<img class="product-managed-image" src="${esc(product.image_url)}" alt="${esc(product.name)}" loading="lazy">` : `<div class="product-art-symbol">${esc(product.name.slice(0, 2).toUpperCase())}</div>`; return `<article class="product-card"><a class="product-managed-art" href="product.html?slug=${encodeURIComponent(product.slug)}">${image}</a><div class="product-content"><div class="product-meta"><span class="product-tag">Trading system</span><span class="product-status">Product ${String(index + 1).padStart(2, "0")}</span></div><h3>${esc(product.name)}</h3><p>${esc(product.summary)}</p><a href="product.html?slug=${encodeURIComponent(product.slug)}" class="product-link">Read product details <span>→</span></a></div></article>`; }).join(""); }
+    function renderPagination(meta) { if (!meta || meta.totalPages <= 1) return; const items = []; const add = (number, label = number, active = false) => items.push(`<button class="page-button${active ? " active" : ""}" type="button" data-page="${number}">${label}</button>`); if (meta.page > 1) add(meta.page - 1, "‹"); const pages = new Set([1, meta.totalPages, meta.page - 1, meta.page, meta.page + 1].filter((number) => number > 0 && number <= meta.totalPages)); let previous = 0; [...pages].sort((a, b) => a - b).forEach((number) => { if (previous && number - previous > 1) items.push('<span class="page-ellipsis">…</span>'); add(number, number, number === meta.page); previous = number; }); if (meta.page < meta.totalPages) add(meta.page + 1, "›"); pagination.innerHTML = items.join(""); pagination.querySelectorAll("[data-page]").forEach((button) => button.onclick = () => { location.href = `products.html?page=${button.dataset.page}`; }); }
+    fetch(`/api/products?page=${page}&limit=40`).then((response) => { if (!response.ok) throw new Error(); return response.json(); }).then((result) => { renderProducts(result.products || []); renderPagination(result.pagination); }).catch(() => { grid.innerHTML = '<p class="products-page-empty">Products could not be loaded. Please try again later.</p>'; });
+  </script>
+</body>
+</html>

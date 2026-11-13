@@ -448,7 +448,7 @@ h2 {
 
 .product-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 24px;
 }
 
@@ -467,7 +467,7 @@ h2 {
 
 .product-art {
     position: relative;
-    min-height: 230px;
+    min-height: 175px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -476,7 +476,7 @@ h2 {
 
 .product-managed-art {
     position: relative;
-    min-height: 230px;
+    min-height: 175px;
     display: grid;
     place-items: center;
     overflow: hidden;
@@ -485,7 +485,7 @@ h2 {
 
 .product-managed-image {
     width: 100%;
-    height: 230px;
+    height: 175px;
     object-fit: cover;
 }
 
@@ -548,7 +548,7 @@ h2 {
 }
 
 .product-content {
-    padding: 25px;
+    padding: 18px;
 }
 
 .product-meta {
@@ -570,14 +570,18 @@ h2 {
 }
 
 .product-content h3 {
-    margin-bottom: 12px;
-    font-size: 23px;
+    margin-bottom: 8px;
+    font-size: 18px;
 }
 
 .product-content p {
-    min-height: 72px;
+    min-height: 63px;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .product-link {
@@ -597,6 +601,81 @@ h2 {
     margin: 24px 0 0;
     color: #71849e;
     font-size: 11px;
+}
+
+.products-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.custom-ea-section {
+    background: #0c1422;
+    border-top: 1px solid #223047;
+    border-bottom: 1px solid #223047;
+}
+
+.custom-ea-card {
+    display: grid;
+    grid-template-columns: 1fr .9fr;
+    gap: 55px;
+    align-items: center;
+    padding: 38px;
+    border: 1px solid #37608a;
+    border-radius: 15px;
+    background:
+        radial-gradient(ellipse at 90% 10%, #2674b62b, transparent 55%),
+        linear-gradient(145deg, #14243a, #0d1727);
+    box-shadow: 0 25px 80px #00000025;
+}
+
+.custom-ea-copy h2 {
+    max-width: 530px;
+}
+
+.custom-ea-copy .section-description {
+    max-width: 560px;
+    margin-top: 22px;
+}
+
+.custom-ea-offer {
+    padding: 25px;
+    border: 1px solid #527ead;
+    border-radius: 11px;
+    background: #0b1423aa;
+}
+
+.custom-ea-offer-label {
+    color: #8fc0ff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.custom-ea-offer strong {
+    display: block;
+    margin: 11px 0 8px;
+    color: #f3f8ff;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    letter-spacing: -.5px;
+}
+
+.custom-ea-offer p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.custom-ea-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.custom-ea-actions .button {
+    flex: 1 1 180px;
 }
 
 .technology {
@@ -999,6 +1078,10 @@ h2 {
 }
 
 @media (max-width: 950px) {
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .hero-grid {
         grid-template-columns: 1fr;
         gap: 50px;
@@ -1015,6 +1098,11 @@ h2 {
     .lead-grid {
         grid-template-columns: 1fr;
         gap: 45px;
+    }
+
+    .custom-ea-card {
+        grid-template-columns: 1fr;
+        gap: 30px;
     }
 
     .form-card {
@@ -1137,6 +1225,12 @@ h2 {
         min-height: 200px;
     }
 
+    .product-managed-art,
+    .product-managed-image {
+        min-height: 200px;
+        height: 200px;
+    }
+
     .feature-grid {
         grid-template-columns: 1fr;
     }
@@ -1151,6 +1245,10 @@ h2 {
 
     .form-card {
         padding: 23px 18px;
+    }
+
+    .custom-ea-card {
+        padding: 24px 20px;
     }
 
     .footer-main {

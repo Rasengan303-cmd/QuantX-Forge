@@ -11,7 +11,16 @@ export async function onRequestGet({ request, env }) {
       if (!auth) return Response.json({ ok: false, error: "Unauthorized." }, { status: 401 });
       query = "SELECT id, name, slug, image_url, summary, platform, version, images_json, ea_file_url, pricing_json, is_free, status, created_at, updated_at FROM products ORDER BY created_at DESC";
     } else {
-      query = "SELECT id, name, slug, image_url, summary, platform, version, images_json, ea_file_url, pricing_json, is_free, status, created_at, updated_at FROM products WHERE status = 'active' ORDER BY created_at DESC";
+      const requestedPage = Number.parseInt(url.searchParams.get("page") || "1", 10);
+      const requestedLimit = Number.parseInt(url.searchParams.get("limit") || "40", 10);
+      const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+      const limit = Number.isFinite(requestedLimit) && requestedLimit > 0 ? Math.min(requestedLimit, 40) : 40;
+      const offset = (page - 1) * limit;
+      const totalRow = await env.DB.prepare("SELECT COUNT(*) AS total FROM products WHERE status = 'active'").first();
+      const total = Number(totalRow?.total || 0);
+      query = "SELECT id, name, slug, image_url, summary, platform, version, images_json, ea_file_url, pricing_json, is_free, status, created_at, updated_at FROM products WHERE status = 'active' ORDER BY created_at DESC LIMIT ? OFFSET ?";
+      const { results } = await env.DB.prepare(query).bind(limit, offset).all();
+      return Response.json({ ok: true, products: results, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } });
     }
 
     const { results } = await env.DB.prepare(query).all();
