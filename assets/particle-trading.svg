@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#0e2745"/><stop offset=".5" stop-color="#091629"/><stop offset="1" stop-color="#07101e"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#3d91f5"/><stop offset="1" stop-color="#a3d2ff"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="8" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <g opacity=".22" stroke="#6aaef2" stroke-width="1">
+    <path d="M40 150H1160M40 300H1160M40 450H1160M40 600H1160"/><path d="M140 50V720M340 50V720M540 50V720M740 50V720M940 50V720M1140 50V720"/>
+  </g>
+  <g fill="none" stroke="url(#line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+    <path d="M50 570L140 520L210 550L285 420L360 470L455 300L535 355L630 220L715 285L810 170L900 230L1005 110L1140 165"/>
+  </g>
+  <g stroke="#78b8ff" stroke-width="4" opacity=".7">
+    <path d="M180 470V610M155 500H205M330 385V535M305 415H355M500 250V410M475 280H525M690 215V360M665 245H715M875 155V300M850 185H900"/>
+  </g>
+  <g fill="#a7d6ff">
+    <circle cx="210" cy="550" r="7"/><circle cx="455" cy="300" r="7"/><circle cx="630" cy="220" r="7"/><circle cx="810" cy="170" r="7"/><circle cx="1005" cy="110" r="7"/>
+  </g>
+  <g fill="#5ad6a0" opacity=".8"><circle cx="285" cy="420" r="4"/><circle cx="715" cy="285" r="4"/><circle cx="900" cy="230" r="4"/></g>
+  <g fill="#bcdcff" font-family="Arial, sans-serif" letter-spacing="5" opacity=".58"><text x="65" y="92" font-size="18">QUANTX / MARKET INTELLIGENCE</text><text x="850" y="735" font-size="14">SYSTEMATIC EXECUTION / MT5</text></g>
+</svg>
