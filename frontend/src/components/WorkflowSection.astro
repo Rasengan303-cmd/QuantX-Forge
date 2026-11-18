@@ -1,0 +1,106 @@
+---
+const steps = [
+  {
+    number: "01",
+    title: ["Discover"],
+    words: [
+      "Find",
+      "the",
+      "system",
+      "or",
+      "service",
+      "that",
+      "fits",
+      "your",
+      "trading",
+      "objective.",
+    ],
+  },
+  {
+    number: "02",
+    title: ["Understand"],
+    words: [
+      "Review",
+      "strategy",
+      "information,",
+      "platform,",
+      "version,",
+      "images,",
+      "and",
+      "price.",
+    ],
+  },
+  {
+    number: "03",
+    title: ["Discuss"],
+    words: [
+      "Ask",
+      "questions",
+      "directly",
+      "before",
+      "committing",
+      "to",
+      "a",
+      "purchase",
+      "or",
+      "project.",
+    ],
+  },
+  {
+    number: "04",
+    title: ["Move", "forward"],
+    words: [
+      "Receive",
+      "the",
+      "agreed",
+      "product",
+      "or",
+      "development",
+      "deliverable",
+      "with",
+      "support.",
+    ],
+  },
+];
+---
+
+<section class="workflow section reveal-on-scroll">
+  <div class="container">
+    <div class="workflow-heading">
+      <div class="eyebrow">
+        <span class="eyebrow-line"></span>THE TRADER WORKFLOW
+      </div>
+      <h2>
+        A clearer route from <span class="text-blue">question to system.</span>
+      </h2>
+    </div>
+
+    <div class="workflow-track">
+      <div class="workflow-line"><span class="workflow-beam"></span></div>
+      {
+        steps.map((step) => (
+          <article class="workflow-step">
+            <span class="workflow-number">{step.number}</span>
+            <h3>
+              {step.title.map((word, idx) => (
+                <>
+                  <span>{word}</span>
+                  {idx < step.title.length - 1 ? " " : ""}
+                </>
+              ))}
+            </h3>
+            <p>
+              {step.words.map((word, idx) => (
+                <>
+                  <span>{word}</span>
+                  {idx < step.words.length - 1 ? " " : ""}
+                </>
+              ))}
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+

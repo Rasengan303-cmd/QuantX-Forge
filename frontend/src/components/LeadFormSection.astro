@@ -1,0 +1,136 @@
+---
+const countryCodes = [
+  { value: "+91", label: "🇮🇳 +91", selected: true },
+  { value: "+1", label: "🇺🇸 +1", selected: false },
+  { value: "+44", label: "🇬🇧 +44", selected: false },
+  { value: "+971", label: "🇦🇪 +971", selected: false },
+  { value: "+61", label: "🇦🇺 +61", selected: false },
+  { value: "+1", label: "🇨🇦 +1", selected: false },
+  { value: "+49", label: "🇩🇪 +49", selected: false },
+  { value: "+65", label: "🇸🇬 +65", selected: false },
+];
+---
+
+<section class="lead-section section reveal-on-scroll" id="lead-form">
+  <div class="container lead-grid">
+    <div class="lead-copy">
+      <div class="eyebrow">
+        <span class="eyebrow-line"></span>
+        STAY INFORMED
+      </div>
+
+      <h2>
+        Get closer to
+        <span class="text-blue">your next system.</span>
+      </h2>
+
+      <p class="section-description">
+        Interested in an Expert Advisor or custom EA project? Leave your details
+        and tell us how we can help.
+      </p>
+
+      <div class="lead-benefits">
+        <div><span>✓</span> Product announcements</div>
+        <div><span>✓</span> Technical information</div>
+        <div><span>✓</span> Updates about new systems</div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-heading">
+        <span class="form-kicker">QUANTX / CONTACT</span>
+        <h3>Let's start a conversation.</h3>
+        <p>Tell us a little about your interest.</p>
+      </div>
+
+      <form id="leadForm" novalidate>
+        <div class="form-field">
+          <label for="leadName">Full name</label>
+          <input
+            id="leadName"
+            name="name"
+            type="text"
+            autocomplete="name"
+            maxlength="100"
+            placeholder="Your name"
+            required
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="leadEmail">Email address</label>
+          <input
+            id="leadEmail"
+            name="contact"
+            type="email"
+            autocomplete="email"
+            maxlength="254"
+            placeholder="you@example.com"
+            required
+          />
+          <p class="field-error" id="emailError">
+            Please enter a valid email id
+          </p>
+        </div>
+
+        <div class="form-field">
+          <label for="leadPhone">
+            Phone Number <span class="required-mark">*</span>
+          </label>
+          <div class="phone-input-row">
+            <select
+              id="phoneCountry"
+              name="phone_country"
+              aria-label="Country code"
+              required
+            >
+              {
+                countryCodes.map((c) => (
+                  <option value={c.value} selected={c.selected}>
+                    {c.label}
+                  </option>
+                ))
+              }
+            </select>
+            <input
+              id="leadPhone"
+              name="phone_number"
+              type="tel"
+              autocomplete="tel-national"
+              inputmode="numeric"
+              maxlength="15"
+              placeholder="Phone number"
+              required
+            />
+          </div>
+          <p class="field-error" id="phoneError">
+            Please enter a valid phone number
+          </p>
+        </div>
+
+        <label class="consent-option">
+          <input type="checkbox" name="marketing_consent" />
+          <span>
+            I agree to receive product updates and promotional messages. I can
+            unsubscribe at any time.
+          </span>
+        </label>
+        <p class="field-error" id="consentError">
+          Please read our terms and conditions and tick the check box.
+        </p>
+
+        <button type="submit" class="button button-primary form-submit">
+          Submit interest <span>↗</span>
+        </button>
+
+        <p id="formMessage" class="form-message" role="status"></p>
+
+        <p class="form-privacy">
+          Your information will be handled according to our{" "}
+          <a href="/privacy">Privacy Policy</a>.
+        </p>
+      </form>
+    </div>
+  </div>
+</section>
+

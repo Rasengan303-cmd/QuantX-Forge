@@ -1,0 +1,41 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-main">
+      <a href="/" class="brand footer-brand">
+        <img src="/assets/logo.svg" alt="" class="brand-icon" />
+        <span>QuantX <strong>Forge</strong></span>
+      </a>
+
+      <p>
+        Algorithmic trading technology. Built around clarity and systematic
+        development.
+      </p>
+
+      <div class="footer-links">
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms</a>
+        <a href="/#support">Contact</a>
+      </div>
+    </div>
+
+    <div class="footer-disclaimer">
+      <strong>Risk disclosure</strong>
+      <p>
+        Forex and CFD trading involves significant risk and may not be suitable
+        for all investors. Expert Advisors do not guarantee profits. Past
+        performance and backtesting results are not reliable indicators of
+        future results. Only trade with funds you can afford to lose.
+      </p>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© <span id="currentYear">{year}</span> QuantX Forge</span>
+      <span>Independent trading technology brand</span>
+    </div>
+  </div>
+</footer>
+

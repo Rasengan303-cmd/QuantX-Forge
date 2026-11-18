@@ -1,0 +1,72 @@
+---
+const services = [
+  {
+    index: "01",
+    mark: "EA",
+    title: "Ready-made systems",
+    description:
+      "Browse Expert Advisors with product documentation, platform details, version information, images, and visible pricing.",
+    href: "/products",
+    cta: "Explore products",
+    featured: false,
+  },
+  {
+    index: "02",
+    mark: "BUILD",
+    title: "Custom EA development",
+    description:
+      "Bring your own trading strategy to us for a new Expert Advisor, a repair, or an improvement to an existing system.",
+    href: "#custom-ea",
+    cta: "See the project path",
+    featured: true,
+  },
+  {
+    index: "03",
+    mark: "CARE",
+    title: "Practical support",
+    description:
+      "Get help with product questions, compatibility, installation, documentation, and technical troubleshooting.",
+    href: "#support",
+    cta: "Talk to support",
+    featured: false,
+  },
+];
+---
+
+<section class="services section" id="services">
+  <div class="container">
+    <div class="section-heading reveal-on-scroll">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-line"></span>WHAT WE PROVIDE
+        </div>
+        <h2>From strategy idea to <span class="text-blue">execution.</span></h2>
+      </div>
+      <p class="section-description">
+        Choose the way you want to work with QuantX Forge. Every path is built
+        around clear information and direct support.
+      </p>
+    </div>
+
+    <div class="service-grid">
+      {
+        services.map((service) => (
+          <article
+            class={`service-card${service.featured ? " service-card-featured" : ""} reveal-on-scroll`}
+          >
+            <div class="service-card-top">
+              <span class="service-index">{service.index}</span>
+              <span class="service-mark">{service.mark}</span>
+            </div>
+            <h3>{service.title}</h3>
+            <p>{service.description}</p>
+            <a href={service.href} class="product-link">
+              {service.cta} <span>↗</span>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+

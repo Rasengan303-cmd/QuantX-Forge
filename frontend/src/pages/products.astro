@@ -1,0 +1,111 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProductCard from "../components/ProductCard.astro";
+import { fetchPublicProductsServer } from "../lib/api";
+import "../styles/products.css";
+
+const rawPage = Number.parseInt(Astro.url.searchParams.get("page") || "1", 10);
+const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+
+const result = await fetchPublicProductsServer(page, 40);
+const products = result?.products ?? null;
+const pagination = result?.pagination ?? null;
+
+type PageToken = number | "ellipsis";
+const pageTokens: PageToken[] = [];
+if (pagination && pagination.totalPages > 1) {
+  const uniquePages = [
+    ...new Set(
+      [1, pagination.totalPages, pagination.page - 1, pagination.page, pagination.page + 1].filter(
+        (n) => n > 0 && n <= pagination.totalPages,
+      ),
+    ),
+  ].sort((a, b) => a - b);
+
+  let previous = 0;
+  for (const num of uniquePages) {
+    if (previous && num - previous > 1) {
+      pageTokens.push("ellipsis");
+    }
+    pageTokens.push(num);
+    previous = num;
+  }
+}
+---
+
+<BaseLayout
+  title="All Products | QuantX Forge"
+  description="Browse our complete collection of automated MetaTrader Expert Advisors and trading systems."
+  showChrome={false}
+>
+  <main class="container all-products-page">
+    <header class="products-page-header">
+      <div>
+        <a class="product-link" href="/">← Back to home</a>
+        <div class="eyebrow" style="margin-top:35px">
+          <span class="eyebrow-line"></span>QUANTX / CATALOGUE
+        </div>
+        <h1>All <span class="text-blue">products.</span></h1>
+      </div>
+      <p>
+        Browse our complete collection of automated trading systems and open any
+        product to read its documentation.
+      </p>
+    </header>
+
+    <section class="product-grid" id="allProductGrid" aria-live="polite">
+      {
+        products === null ? (
+          <p class="products-page-empty">
+            Products could not be loaded. Please try again later.
+          </p>
+        ) : products.length === 0 ? (
+          <p class="products-page-empty">No products are available yet.</p>
+        ) : (
+          products.map((product, index) => (
+            <ProductCard product={product} index={index} />
+          ))
+        )
+      }
+    </section>
+
+    {
+      pagination && pagination.totalPages > 1 && (
+        <nav class="pagination" aria-label="Product pages">
+          {pagination.page > 1 && (
+            <a
+              class="page-button"
+              href={`/products?page=${pagination.page - 1}`}
+              aria-label="Previous page"
+            >
+              ‹
+            </a>
+          )}
+          {pageTokens.map((token) =>
+            token === "ellipsis" ? (
+              <span class="page-ellipsis">…</span>
+            ) : (
+              <a
+                class={`page-button${token === pagination.page ? " active" : ""}`}
+                href={`/products?page=${token}`}
+                aria-current={token === pagination.page ? "page" : undefined}
+              >
+                {token}
+              </a>
+            ),
+          )}
+          {pagination.page < pagination.totalPages && (
+            <a
+              class="page-button"
+              href={`/products?page=${pagination.page + 1}`}
+              aria-label="Next page"
+            >
+              ›
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </main>
+</BaseLayout>
+

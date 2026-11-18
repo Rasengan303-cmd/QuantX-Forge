@@ -1,0 +1,25 @@
+# Caddy reverse proxy + TLS for QuantX Forge
+# Routes /api/* and /cdn/* to Node.js backend, everything else to Astro SSR frontend.
+
+quantxforge.com, www.quantxforge.com {
+	request_body {
+		max_size 110MB
+	}
+
+	@backend path /api/* /cdn/* /healthz /readyz
+	handle @backend {
+		reverse_proxy backend:8787 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			transport http {
+				read_timeout 300s
+				write_timeout 300s
+			}
+		}
+	}
+
+	handle {
+		reverse_proxy frontend:4321
+	}
+}
+

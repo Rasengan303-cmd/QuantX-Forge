@@ -1,0 +1,156 @@
+---
+const heroWords = [
+  "Algorithmic",
+  "trading",
+  "systems,",
+  "custom",
+  "Expert",
+  "Advisors,",
+  "and",
+  "practical",
+  "support",
+  "for",
+  "traders",
+  "who",
+  "want",
+  "a",
+  "clearer",
+  "way",
+  "to",
+  "work",
+  "with",
+  "automated",
+  "strategies.",
+];
+---
+
+<section class="hero premium-hero">
+  <div class="hero-glow"></div>
+  <div class="hero-scanline"></div>
+  <div class="particle-hero-background" aria-hidden="true">
+    <canvas id="particleCanvas"></canvas>
+    <div class="particle-veil"></div>
+  </div>
+
+  <div class="container hero-grid">
+    <div class="hero-content reveal-on-scroll">
+      <div class="eyebrow">
+        <span class="eyebrow-line"></span>
+        ALGORITHMIC TRADING SYSTEMS
+      </div>
+
+      <h1
+        class="hero-wordmark"
+        aria-label="Make your strategy move with the market."
+      >
+        <span class="hero-word">Make</span>{" "}
+        <span class="hero-word">your</span><br />
+        <span class="hero-word">strategy</span><br />
+        <span class="gradient-text">
+          <span class="hero-word">move</span>{" "}
+          <span class="hero-word">with</span>{" "}
+          <span class="hero-word">the</span><br />
+          <span class="hero-word">market.</span>
+        </span>
+      </h1>
+
+      <p class="hero-description hero-word-description">
+        {
+          heroWords.map((word, idx) => (
+            <>
+              <span>{word}</span>
+              {idx < heroWords.length - 1 ? " " : ""}
+            </>
+          ))
+        }
+      </p>
+
+      <div class="hero-actions">
+        <a href="/products" class="button button-primary">
+          Explore our EAs <span>↗</span>
+        </a>
+
+        <a href="#services" class="button button-secondary">
+          Discover our approach
+        </a>
+      </div>
+
+      <div class="hero-proof">
+        <div class="proof-icon">✓</div>
+        <p>
+          <strong>Built for informed decisions</strong>
+          <span>
+            Clear specifications. Transparent limitations. No profit guarantees.
+          </span>
+        </p>
+      </div>
+    </div>
+
+    <div class="hero-visual trading-console reveal-on-scroll">
+      <div class="visual-topline">
+        <span>QUANTX / SYSTEMS</span>
+        <span class="visual-live">
+          <span class="status-dot"></span> SYSTEM OVERVIEW
+        </span>
+      </div>
+
+      <div class="chart-panel">
+        <div class="chart-heading">
+          <div>
+            <span class="chart-label">MARKET DATA VISUALIZATION</span>
+            <h3>Systematic trading</h3>
+          </div>
+          <span class="chart-symbol">XAUUSD</span>
+        </div>
+
+        <svg
+          class="chart-svg"
+          viewBox="0 0 500 245"
+          role="img"
+          aria-label="Decorative market chart illustration"
+        >
+          <defs>
+            <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3D91F5" stop-opacity=".28"></stop>
+              <stop offset="100%" stop-color="#3D91F5" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+
+          <g class="chart-grid">
+            <path d="M0 40 H500 M0 90 H500 M0 140 H500 M0 190 H500"></path>
+            <path
+              d="M50 0 V245 M150 0 V245 M250 0 V245 M350 0 V245 M450 0 V245"
+            ></path>
+          </g>
+
+          <path
+            class="chart-area"
+            d="M0 190 L30 175 L60 184 L90 150 L120 163 L150 122 L180 135 L210 95 L240 116 L270 80 L300 105 L330 68 L360 82 L390 40 L420 57 L450 28 L500 16 V245 H0 Z"
+          ></path>
+
+          <path
+            class="chart-line"
+            d="M0 190 L30 175 L60 184 L90 150 L120 163 L150 122 L180 135 L210 95 L240 116 L270 80 L300 105 L330 68 L360 82 L390 40 L420 57 L450 28 L500 16"
+          ></path>
+        </svg>
+
+        <div class="chart-footer">
+          <span>Illustrative visualization</span>
+          <span>Not live market data</span>
+        </div>
+      </div>
+
+      <div class="visual-bottom">
+        <div>
+          <span class="mini-label">PLATFORM</span>
+          <strong>MetaTrader 5</strong>
+        </div>
+        <div>
+          <span class="mini-label">FOCUS</span>
+          <strong>Systematic execution</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+

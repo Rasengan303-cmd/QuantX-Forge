@@ -1,0 +1,50 @@
+---
+const features = [
+  {
+    number: "01",
+    icon: "⌘",
+    title: "Systematic development",
+    text: "Trading logic and product specifications should be clearly documented and understandable to customers.",
+  },
+  {
+    number: "02",
+    icon: "▤",
+    title: "Transparent information",
+    text: "Review available testing evidence, product settings, and limitations before making a purchase.",
+  },
+  {
+    number: "03",
+    icon: "↗",
+    title: "Dedicated support",
+    text: "Get assistance with product questions, installation, compatibility, and technical troubleshooting.",
+  },
+];
+---
+
+<section class="technology section reveal-on-scroll" id="technology">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-line"></span>
+          WHY QUANTX FORGE
+        </div>
+        <h2>Built with a focus on <span class="text-blue">trust.</span></h2>
+      </div>
+    </div>
+
+    <div class="feature-grid">
+      {
+        features.map((feature) => (
+          <article class="feature-card">
+            <div class="feature-number">{feature.number}</div>
+            <div class="feature-icon">{feature.icon}</div>
+            <h3>{feature.title}</h3>
+            <p>{feature.text}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+

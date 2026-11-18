@@ -1,0 +1,53 @@
+---
+interface Props {
+  images: string[];
+  name: string;
+}
+
+const { images, name } = Astro.props;
+const primary = images[0] || "";
+---
+
+<div
+  class="product-carousel"
+  tabindex="0"
+  aria-label={`${name} images`}
+  data-images={JSON.stringify(images)}
+  data-name={name}
+>
+  <div class="product-carousel-viewport">
+    {primary && <img id="carouselImage" src={primary} alt={`${name} image 1`} />}
+  </div>
+
+  {
+    images.length > 1 && (
+      <>
+        <button
+          class="carousel-button previous"
+          type="button"
+          aria-label="Previous image"
+        >
+          ‹
+        </button>
+        <button
+          class="carousel-button next"
+          type="button"
+          aria-label="Next image"
+        >
+          ›
+        </button>
+        <div class="carousel-dots">
+          {images.map((_, idx) => (
+            <button
+              class={`carousel-dot${idx === 0 ? " active" : ""}`}
+              type="button"
+              data-slide={idx}
+              aria-label={`Show image ${idx + 1}`}
+            />
+          ))}
+        </div>
+      </>
+    )
+  }
+</div>
+

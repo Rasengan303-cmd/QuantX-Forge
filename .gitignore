@@ -1,0 +1,29 @@
+/.commandcode/
+
+# dependencies
+node_modules/
+
+# build output
+dist/
+.astro/
+frontend/dist/
+frontend/.astro/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# uploads tmp
+tmp/
+backend/tmp/
+
+# logs
+*.log
+npm-debug.log*
+
+# os
+.DS_Store
+
+# local dev database & mock R2
+backend/data/

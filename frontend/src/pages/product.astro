@@ -1,0 +1,8 @@
+---
+const slug = Astro.url.searchParams.get("slug");
+if (slug) {
+  return Astro.redirect(`/product/${encodeURIComponent(slug)}`, 301);
+}
+return Astro.redirect("/products", 302);
+---
+

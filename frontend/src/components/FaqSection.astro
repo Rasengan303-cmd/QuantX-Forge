@@ -1,0 +1,44 @@
+---
+const faqs = [
+  {
+    q: "What is an Expert Advisor?",
+    a: "An Expert Advisor is a software program that can automate trading operations on MetaTrader. Its behavior depends on its programmed strategy and settings.",
+  },
+  {
+    q: "How can I purchase your products?",
+    a: "Visit the official MQL5 Market listing for the product you are interested in. Review its specifications and purchase it through the official marketplace.",
+  },
+  {
+    q: "Do your EAs guarantee profits?",
+    a: "No. Automated trading involves financial risk. Past testing results do not guarantee future performance, and losses are possible.",
+  },
+  {
+    q: "Can I get help with installation?",
+    a: "Yes. Contact our support team for assistance with installation, compatibility, and product-related technical questions.",
+  },
+];
+---
+
+<section class="faq section reveal-on-scroll">
+  <div class="container faq-grid">
+    <div>
+      <div class="eyebrow">
+        <span class="eyebrow-line"></span>
+        FAQ
+      </div>
+      <h2>Common <span class="text-blue">questions.</span></h2>
+    </div>
+
+    <div class="faq-list">
+      {
+        faqs.map((item) => (
+          <details>
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+

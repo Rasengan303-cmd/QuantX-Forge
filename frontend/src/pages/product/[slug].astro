@@ -1,0 +1,135 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProductCarousel from "../../components/ProductCarousel.astro";
+import ImageLightbox from "../../components/ImageLightbox.astro";
+import { assetUrl, fetchProductBySlugServer } from "../../lib/api";
+import { formatPlatform, formatPricing, parseProductImages } from "../../lib/format";
+import { sanitizeBlogHtmlServer } from "../../lib/sanitize";
+import "../../styles/product-detail.css";
+
+const { slug } = Astro.params;
+const cookieHeader = Astro.request.headers.get("cookie");
+const { product, status } = slug
+  ? await fetchProductBySlugServer(slug, cookieHeader)
+  : { product: null, status: 404 };
+
+if (!product) {
+  Astro.response.status = status === 503 ? 503 : 404;
+}
+
+const images = product ? parseProductImages(product).map((src) => assetUrl(src)) : [];
+const platform = product ? formatPlatform(product.platform) : "MT5";
+const pricing = product ? formatPricing(product) : "";
+const safeBlogHtml = product ? sanitizeBlogHtmlServer(product.blog_html) : "";
+const pageTitle = product ? `${product.name} | QuantX Forge` : "Product Not Found | QuantX Forge";
+const pageDescription = product?.summary || "Automated trading system documentation from QuantX Forge.";
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  ogImage={images[0]}
+  showChrome={false}
+>
+  <main class="container product-page" id="productPage">
+    {
+      !product ? (
+        <>
+          <p class="product-error">
+            {status === 503
+              ? "Unable to reach the product service right now. Please try again shortly."
+              : "This product could not be found."}
+          </p>
+          <p style="text-align:center">
+            <a class="back-link" href="/products">
+              ← Back to products
+            </a>
+          </p>
+        </>
+      ) : (
+        <>
+          <div class="product-topbar">
+            <a class="product-brand" href="/">
+              <img src="/assets/logo.svg" alt="" />
+              <span>
+                QuantX <strong>Forge</strong>
+              </span>
+            </a>
+            <a class="back-link" href="/products">
+              ← All products
+            </a>
+          </div>
+
+          <section class="product-hero">
+            <div class="product-hero-copy">
+              <div class="eyebrow">
+                <span class="eyebrow-line" />
+                QUANTX / PRODUCT DOCUMENTATION
+              </div>
+              <h1>{product.name}</h1>
+              <p class="product-summary">{product.summary}</p>
+              <div class="product-badges">
+                <span class="product-badge primary">{platform}</span>
+                <span class="product-badge">
+                  Version {product.version || "1.0.0"}
+                </span>
+                <span class="product-badge">
+                  {product.is_free ? "Free product" : "Available to purchase"}
+                </span>
+              </div>
+            </div>
+
+            <div class="product-hero-media">
+              <ProductCarousel images={images} name={product.name} />
+            </div>
+          </section>
+
+          <section class="product-content-layout">
+            <article class="blog-card">
+              <div class="blog-kicker">PRODUCT OVERVIEW</div>
+              <div class="blog-content" set:html={safeBlogHtml} />
+            </article>
+
+            <aside class="product-aside">
+              <div class="aside-card">
+                <h3>Product information</h3>
+                <div class="aside-row">
+                  <span>Platform</span>
+                  <strong>{platform}</strong>
+                </div>
+                <div class="aside-row">
+                  <span>Version</span>
+                  <strong>{product.version || "1.0.0"}</strong>
+                </div>
+                <div class="aside-row">
+                  <span>Images</span>
+                  <strong>{images.length}</strong>
+                </div>
+                <div class="aside-row">
+                  <span>Pricing</span>
+                  <strong>{pricing}</strong>
+                </div>
+              </div>
+
+              <a class="button product-cta" href="/#lead-form">
+                Contact us about this product <span>↗</span>
+              </a>
+            </aside>
+          </section>
+
+          <ImageLightbox />
+        </>
+      )
+    }
+  </main>
+
+  {
+    product && (
+      <script>
+        import { initProductMedia } from "../../scripts/productMedia";
+        initProductMedia();
+      </script>
+    )
+  }
+</BaseLayout>
+

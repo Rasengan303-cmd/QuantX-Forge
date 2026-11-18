@@ -1,0 +1,48 @@
+---
+import { assetUrl } from "../lib/api";
+import type { ProductSummary } from "../types/product";
+
+interface Props {
+  product: ProductSummary;
+  index: number;
+}
+
+const { product, index } = Astro.props;
+const imageSrc = assetUrl(product.image_url);
+const productHref = `/product/${encodeURIComponent(product.slug)}`;
+const badgeNumber = String(index + 1).padStart(2, "0");
+---
+
+<article class="product-card">
+  <a class="product-managed-art" href={productHref}>
+    {
+      imageSrc ? (
+        <img
+          class="product-managed-image"
+          src={imageSrc}
+          alt={product.name}
+          loading="lazy"
+        />
+      ) : (
+        <div class="product-art-symbol">
+          {product.name.slice(0, 2).toUpperCase()}
+        </div>
+      )
+    }
+  </a>
+
+  <div class="product-content">
+    <div class="product-meta">
+      <span class="product-tag">Trading system</span>
+      <span class="product-status">Product {badgeNumber}</span>
+    </div>
+
+    <h3>{product.name}</h3>
+    <p>{product.summary}</p>
+
+    <a href={productHref} class="product-link">
+      Read product details <span>→</span>
+    </a>
+  </div>
+</article>
+

@@ -1,0 +1,119 @@
+---
+import ProductCard from "./ProductCard.astro";
+import type { ProductSummary } from "../types/product";
+
+interface Props {
+  products: ProductSummary[] | null;
+}
+
+const { products } = Astro.props;
+---
+
+<section class="products section" id="products">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-line"></span>
+          OUR PRODUCTS
+        </div>
+        <h2>Explore our <span class="text-blue">systems.</span></h2>
+      </div>
+
+      <p class="section-description">
+        Discover our Expert Advisors and review their specifications on the
+        official MQL5 Market.
+      </p>
+    </div>
+
+    <div class="product-grid" id="productGrid" aria-live="polite">
+      {
+        products === null ? (
+          <>
+            <article class="product-card">
+              <div class="product-art gold-art">
+                <div class="product-art-label">QXF / 001</div>
+                <div class="product-art-symbol">Au</div>
+                <div class="product-art-bottom">
+                  <span>GOLD STRATEGY</span>
+                  <span>MT5</span>
+                </div>
+              </div>
+
+              <div class="product-content">
+                <div class="product-meta">
+                  <span class="product-tag">Expert Advisor</span>
+                  <span class="product-status">Product 01</span>
+                </div>
+
+                <h3>Gold Trading EA</h3>
+
+                <p>
+                  An automated trading system for XAUUSD. Review the strategy,
+                  supported settings, and product documentation.
+                </p>
+
+                <a
+                  href="https://www.mql5.com/en/market"
+                  class="product-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View on MQL5 <span>↗</span>
+                </a>
+              </div>
+            </article>
+
+            <article class="product-card">
+              <div class="product-art blue-art">
+                <div class="product-art-label">QXF / 002</div>
+                <div class="product-art-symbol">QX</div>
+                <div class="product-art-bottom">
+                  <span>ALGORITHMIC SYSTEM</span>
+                  <span>MT5</span>
+                </div>
+              </div>
+
+              <div class="product-content">
+                <div class="product-meta">
+                  <span class="product-tag">In development</span>
+                  <span class="product-status">Product 02</span>
+                </div>
+
+                <h3>More systems ahead</h3>
+
+                <p>
+                  New automated trading tools are being developed. Follow our
+                  official channels for product announcements.
+                </p>
+
+                <a href="#support" class="product-link">
+                  Follow our updates <span>↗</span>
+                </a>
+              </div>
+            </article>
+          </>
+        ) : products.length === 0 ? (
+          <p class="product-note">
+            New systems are coming soon. Check back for product announcements.
+          </p>
+        ) : (
+          products.map((product, index) => (
+            <ProductCard product={product} index={index} />
+          ))
+        )
+      }
+    </div>
+
+    <p class="product-note">
+      Product names, specifications, and availability should be verified against
+      their official MQL5 listings.
+    </p>
+    <div class="products-actions">
+      <a class="button button-secondary" href="/products">
+        See all products <span>↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+

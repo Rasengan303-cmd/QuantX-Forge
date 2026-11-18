@@ -1,0 +1,43 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/Hero.astro";
+import ServicesSection from "../components/ServicesSection.astro";
+import WorkflowSection from "../components/WorkflowSection.astro";
+import ProductsSection from "../components/ProductsSection.astro";
+import CustomEaSection from "../components/CustomEaSection.astro";
+import TechnologySection from "../components/TechnologySection.astro";
+import LeadFormSection from "../components/LeadFormSection.astro";
+import SupportSection from "../components/SupportSection.astro";
+import FaqSection from "../components/FaqSection.astro";
+import { fetchPublicProductsServer } from "../lib/api";
+
+const data = await fetchPublicProductsServer(1, 12);
+const products = data ? data.products : null;
+---
+
+<BaseLayout title="QuantX Forge | Algorithmic Trading Solutions">
+  <main>
+    <Hero />
+    <ServicesSection />
+    <WorkflowSection />
+    <ProductsSection products={products} />
+    <CustomEaSection />
+    <TechnologySection />
+    <LeadFormSection />
+    <SupportSection />
+    <FaqSection />
+  </main>
+
+  <script>
+    import { initNavigation } from "../scripts/navigation";
+    import { initParticleHero } from "../scripts/particleHero";
+    import { initWorkflowBeam } from "../scripts/workflowBeam";
+    import { initLeadForm } from "../scripts/leadForm";
+
+    initNavigation();
+    initParticleHero();
+    initWorkflowBeam();
+    initLeadForm();
+  </script>
+</BaseLayout>
+

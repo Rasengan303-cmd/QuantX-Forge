@@ -1,0 +1,57 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { verifyAdminSessionServer } from "../../lib/api";
+
+const user = await verifyAdminSessionServer(Astro.request.headers.get("cookie"));
+if (!user) {
+  return Astro.redirect("/admin", 302);
+}
+---
+
+<AdminLayout title="Products | QuantX Forge Admin">
+  <main class="admin-shell">
+    <header class="admin-header">
+      <div>
+        <div class="brand">QuantX <strong>Forge</strong></div>
+        <h1>All products</h1>
+        <p class="muted">Select a product to read, edit, or delete it.</p>
+      </div>
+      <div class="actions">
+        <a class="button" href="/admin/editor">Add product</a>
+        <button class="button secondary" type="button" id="logout">
+          Log out
+        </button>
+      </div>
+    </header>
+
+    <p class="notice" id="notice" role="alert"></p>
+
+    <section class="product-admin-grid" id="products">
+      <div class="card empty">Loading products…</div>
+    </section>
+
+    <section class="card product-detail" id="detail" hidden></section>
+  </main>
+
+  <dialog
+    id="deleteConfirmDialog"
+    class="confirm-dialog"
+    aria-labelledby="deleteConfirmTitle"
+  >
+    <h2 id="deleteConfirmTitle">Delete this product?</h2>
+    <p class="muted">
+      This permanently removes the product from the database and cannot be
+      undone.
+    </p>
+    <form method="dialog" class="actions confirm-actions">
+      <button class="button secondary" value="cancel" autofocus>Cancel</button>
+      <button class="button danger" value="delete">Delete</button>
+    </form>
+  </dialog>
+
+  <script>
+    import { initAdminDashboard } from "../../scripts/adminDashboard";
+    void initAdminDashboard();
+  </script>
+</AdminLayout>
+
