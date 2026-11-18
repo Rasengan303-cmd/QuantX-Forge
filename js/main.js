@@ -33,134 +33,59 @@ if (revealItems.length && "IntersectionObserver" in window) {
   revealItems.forEach((item) => item.classList.add("is-visible"));
 }
 
-// Scroll-controlled particle hero. Three.js is loaded only on the homepage canvas.
-const particleCanvas = document.getElementById("particleCanvas");
-const particleHero = particleCanvas?.closest(".premium-hero");
+// Build the hero image as a diagonal wave of flipping tiles.
+const waveBackground = document.querySelector(".image-wave-background");
+const tileLayer = waveBackground?.querySelector(".image-tile-layer");
+const waveHero = waveBackground?.closest(".premium-hero");
 
-if (particleCanvas && particleHero) {
-  const threeReady = window.THREE
-    ? Promise.resolve(window.THREE)
-    : import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
+if (tileLayer && waveHero) {
+  const buildImageWave = () => {
+    const width = tileLayer.clientWidth || window.innerWidth;
+    const height = tileLayer.clientHeight || window.innerHeight;
+    const columns = Math.max(24, Math.ceil(width / 42));
+    const rows = Math.max(14, Math.ceil(height / 42));
+    const maxDistance = columns + rows - 2;
+    const fragment = document.createDocumentFragment();
 
-  threeReady
-    .then((THREE) => {
-      const { Scene, OrthographicCamera, WebGLRenderer, BufferGeometry, BufferAttribute, PointsMaterial, Points, Color, AdditiveBlending } = THREE;
-      const scene = new Scene();
-      const camera = new OrthographicCamera(-1, 1, 1, -1, .1, 10);
-      camera.position.z = 2;
+    tileLayer.replaceChildren();
+    tileLayer.style.setProperty("--tile-columns", columns);
+    tileLayer.style.setProperty("--tile-rows", rows);
 
-      const renderer = new WebGLRenderer({ canvas: particleCanvas, alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setClearColor(0x000000, 0);
-
-      const particleCount = 6500;
-      const positions = new Float32Array(particleCount * 3);
-      const targets = new Float32Array(particleCount * 3);
-      const colors = new Float32Array(particleCount * 3);
-      const color = new Color();
-      const random = (min, max) => min + Math.random() * (max - min);
-
-      for (let i = 0; i < particleCount; i += 1) {
-        const index = i * 3;
-        positions[index] = random(-1.8, 1.8);
-        positions[index + 1] = random(-1.05, 1.05);
-        positions[index + 2] = random(-.18, .18);
-        targets[index] = positions[index];
-        targets[index + 1] = positions[index + 1];
-        targets[index + 2] = positions[index + 2];
-        color.setHSL(random(.56, .62), random(.45, .85), random(.45, .8));
-        colors[index] = color.r;
-        colors[index + 1] = color.g;
-        colors[index + 2] = color.b;
+    for (let y = 0; y < rows; y += 1) {
+      for (let x = 0; x < columns; x += 1) {
+        const tile = document.createElement("span");
+        const distance = x + (rows - 1 - y);
+        const waveOffset = Math.sin(x * .7) * .018 + Math.sin(y * .45) * .012;
+        tile.className = "image-wave-tile";
+        tile.style.setProperty("--tile-x", x);
+        tile.style.setProperty("--tile-y", y);
+        tile.style.setProperty("--tile-delay", `${Math.max(0, distance / maxDistance * 1.8 + waveOffset)}s`);
+        tile.style.backgroundSize = `${columns * 100}% ${rows * 100}%`;
+        tile.style.backgroundPosition = `${columns === 1 ? 0 : x / (columns - 1) * 100}% ${rows === 1 ? 0 : y / (rows - 1) * 100}%`;
+        fragment.appendChild(tile);
       }
+    }
 
-      const geometry = new BufferGeometry();
-      geometry.setAttribute("position", new BufferAttribute(positions, 3));
-      geometry.setAttribute("color", new BufferAttribute(colors, 3));
-      const material = new PointsMaterial({ size: .009, vertexColors: true, transparent: true, opacity: .95, blending: AdditiveBlending, depthWrite: false });
-      const particles = new Points(geometry, material);
-      scene.add(particles);
+    tileLayer.appendChild(fragment);
+    window.setTimeout(() => waveHero.classList.add("hero-animation-ready"), 2550);
+  };
 
-      const sourceImage = new Image();
-      sourceImage.src = "assets/particle-trading.svg";
-      sourceImage.onload = () => {
-        const sampleCanvas = document.createElement("canvas");
-        const sampleSize = 150;
-        sampleCanvas.width = sampleSize;
-        sampleCanvas.height = sampleSize;
-        const context = sampleCanvas.getContext("2d", { willReadFrequently: true });
-        context.drawImage(sourceImage, 0, 0, sampleSize, sampleSize);
-        const pixels = context.getImageData(0, 0, sampleSize, sampleSize).data;
-        const imageTargets = [];
+  buildImageWave();
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(buildImageWave, 180);
+  }, { passive: true });
+}
 
-        for (let y = 0; y < sampleSize; y += 1) {
-          for (let x = 0; x < sampleSize; x += 1) {
-            const pixel = (y * sampleSize + x) * 4;
-            if (pixels[pixel + 3] > 40 && (pixels[pixel] + pixels[pixel + 1] + pixels[pixel + 2]) > 80) imageTargets.push({ x, y });
-          }
-        }
-
-        for (let i = 0; i < particleCount; i += 1) {
-          const point = imageTargets[i % imageTargets.length];
-          const index = i * 3;
-          targets[index] = (point.x / sampleSize - .5) * 2.65;
-          targets[index + 1] = -((point.y / sampleSize - .5) * 1.7);
-          targets[index + 2] = random(-.06, .06);
-          color.setRGB(pixels[(point.y * sampleSize + point.x) * 4] / 255, pixels[(point.y * sampleSize + point.x) * 4 + 1] / 255, pixels[(point.y * sampleSize + point.x) * 4 + 2] / 255);
-          colors[index] = Math.max(color.r, .18);
-          colors[index + 1] = Math.max(color.g, .35);
-          colors[index + 2] = Math.max(color.b, .65);
-        }
-        geometry.attributes.color.needsUpdate = true;
-      };
-
-      const resize = () => {
-        const width = particleCanvas.clientWidth || window.innerWidth;
-        const height = particleCanvas.clientHeight || window.innerHeight;
-        renderer.setSize(width, height, false);
-        const responsiveScale = Math.max(.85, Math.min(1.2, width / 1200));
-        const targetPixelSize = 4.6 * responsiveScale;
-        material.size = (targetPixelSize * 2) / height;
-        camera.left = -width / height;
-        camera.right = width / height;
-        camera.top = 1;
-        camera.bottom = -1;
-        camera.updateProjectionMatrix();
-      };
-
-      let progress = 0;
-      const updateProgress = () => {
-        const rect = particleHero.getBoundingClientRect();
-        const travel = Math.max(particleHero.offsetHeight - window.innerHeight, 1);
-        const nextProgress = Math.max(0, Math.min(1, -rect.top / travel));
-        progress += (nextProgress - progress) * .08;
-      };
-
-      const animate = () => {
-        requestAnimationFrame(animate);
-        updateProgress();
-        const eased = progress * progress * (3 - 2 * progress);
-        const positionAttribute = geometry.attributes.position;
-        for (let i = 0; i < particleCount; i += 1) {
-          const index = i * 3;
-          const scatterX = Math.sin(i * 12.9898) * .05;
-          const scatterY = Math.cos(i * 78.233) * .05;
-          positionAttribute.array[index] += (targets[index] + scatterX * (1 - eased) - positionAttribute.array[index]) * .075;
-          positionAttribute.array[index + 1] += (targets[index + 1] + scatterY * (1 - eased) - positionAttribute.array[index + 1]) * .075;
-          positionAttribute.array[index + 2] += (targets[index + 2] - positionAttribute.array[index + 2]) * .075;
-        }
-        positionAttribute.needsUpdate = true;
-        particles.rotation.y = (1 - eased) * .05;
-        renderer.render(scene, camera);
-      };
-
-      resize();
-      window.addEventListener("resize", resize, { passive: true });
-      animate();
-    })
-    .catch(() => {
-      particleCanvas.classList.add("particle-fallback");
-    });
+// Use recognizable brand marks inside the support contact cards.
+const telegramIcon = document.querySelector(".telegram-icon");
+const whatsappIcon = document.querySelector(".whatsapp-icon");
+if (telegramIcon) {
+  telegramIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 3.4 18.2 20c-.25 1.17-.9 1.45-1.83.9l-5.05-3.72-2.44 2.35c-.27.27-.5.5-1.02.5l.37-5.15 9.38-8.48c.41-.37-.09-.57-.64-.2L5.37 13.2.38 11.64c-1.09-.34-1.11-1.1.23-1.6L20.1 2.56c.9-.33 1.68.2 1.5.84Z" /></svg>';
+}
+if (whatsappIcon) {
+  whatsappIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.87 11.87 0 0 0 12.07 0C5.52 0 .2 5.32.2 11.87c0 2.09.55 4.13 1.59 5.92L.1 24l6.36-1.67a11.85 11.85 0 0 0 5.6 1.42h.01c6.54 0 11.86-5.32 11.86-11.87 0-3.17-1.24-6.15-3.41-8.4Zm-8.45 18.2h-.01a9.83 9.83 0 0 1-5.02-1.38l-.36-.22-3.77.99 1.01-3.67-.23-.38a9.84 9.84 0 0 1-1.51-5.15C2.18 6.45 6.61 2.02 12.07 2.02c2.64 0 5.12 1.03 6.98 2.9a9.83 9.83 0 0 1 2.89 6.98c0 5.46-4.43 9.88-9.87 9.88Zm5.42-7.4c-.3-.15-1.78-.88-2.06-.98-.28-.1-.48-.15-.68.15-.2.3-.78.98-.96 1.18-.18.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.8-1.49-1.78-1.66-2.08-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.53.15-.18.2-.3.3-.5.1-.2.05-.38-.02-.53-.08-.15-.68-1.64-.93-2.25-.25-.6-.5-.52-.68-.53h-.58c-.2 0-.53.07-.81.38-.28.3-1.06 1.03-1.06 2.51s1.09 2.91 1.24 3.11c.15.2 2.14 3.27 5.19 4.59.73.32 1.3.51 1.74.65.73.23 1.39.2 1.92.12.59-.09 1.78-.73 2.03-1.44.25-.7.25-1.31.18-1.44-.07-.13-.28-.2-.58-.35Z" /></svg>';
 }
 
 // Layout-aware workflow sequence: the beam and each step use the same measured timeline.
