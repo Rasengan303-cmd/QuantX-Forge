@@ -903,6 +903,16 @@ h2 {
 
 .contact-icon svg { width: 22px; height: 22px; fill: currentColor; }
 
+.product-action-card { padding: 18px; border: 1px solid #304763; border-radius: 12px; background: linear-gradient(145deg, #101d30, #0b1423); }
+.product-action-card .product-cta { margin-top: 0; }
+.related-products-card { display: grid; gap: 4px; }
+.related-products-list { display: grid; }
+.related-product-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #23364e; color: #a9cfff; font-size: 12px; line-height: 1.45; transition: color .2s ease, padding-left .2s ease; }
+.related-product-link:last-child { border-bottom: 0; }
+.related-product-link:hover { padding-left: 5px; color: #fff; }
+.related-product-link span { flex-shrink: 0; color: var(--blue); }
+.related-products-loading, .related-products-empty { margin: 0; color: var(--muted); font-size: 11px; }
+
 .support-heading {
     max-width: 650px;
     margin-bottom: 40px;

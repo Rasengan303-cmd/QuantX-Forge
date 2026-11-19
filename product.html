@@ -83,5 +83,58 @@
       });
     }
   </script>
+  <script>
+    const productPageEnhancer = document.getElementById("productPage");
+    let relatedProductsLoaded = false;
+    const enhanceProductPage = () => {
+      const aside = productPageEnhancer?.querySelector(".product-aside");
+      const action = aside?.querySelector(".product-cta");
+      if (!aside || !action) return false;
+
+      if (!action.parentElement.classList.contains("product-action-card")) {
+        const actionCard = document.createElement("div");
+        actionCard.className = "product-action-card";
+        action.parentElement.insertBefore(actionCard, action);
+        actionCard.appendChild(action);
+      }
+
+      if (!relatedProductsLoaded) {
+        relatedProductsLoaded = true;
+        const relatedCard = document.createElement("div");
+        relatedCard.className = "aside-card related-products-card";
+        relatedCard.innerHTML = '<h3>View other products</h3><div class="related-products-list"><p class="related-products-loading">Loading products...</p></div>';
+        aside.insertBefore(relatedCard, aside.firstElementChild);
+        const list = relatedCard.querySelector(".related-products-list");
+        const currentSlug = new URLSearchParams(location.search).get("slug");
+        fetch("/api/products?limit=40").then((response) => response.ok ? response.json() : null).then((result) => {
+          const products = (result?.products || []).filter((product) => product.slug !== currentSlug).slice(0, 8);
+          list.replaceChildren();
+          if (!products.length) {
+            list.innerHTML = '<p class="related-products-empty">No other products available yet.</p>';
+            return;
+          }
+          products.forEach((product) => {
+            const link = document.createElement("a");
+            link.className = "related-product-link";
+            link.href = `product.html?slug=${encodeURIComponent(product.slug)}`;
+            link.textContent = product.name;
+            const arrow = document.createElement("span");
+            arrow.textContent = "↗";
+            link.appendChild(arrow);
+            list.appendChild(link);
+          });
+        }).catch(() => {
+          list.innerHTML = '<p class="related-products-empty">Products could not be loaded.</p>';
+        });
+      }
+      return true;
+    };
+    if (!enhanceProductPage()) {
+      const productPageObserver = new MutationObserver(() => {
+        if (enhanceProductPage()) productPageObserver.disconnect();
+      });
+      productPageObserver.observe(productPageEnhancer, { childList: true, subtree: true });
+    }
+  </script>
 </body>
 </html>
