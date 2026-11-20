@@ -5,7 +5,11 @@
   <title>Publish Product | QuantX Forge</title>
   <link rel="stylesheet" href="css/admin.css">
   <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
-</head>
+  <style>
+    .upload-status.success { color: var(--green); }
+    .upload-status.error { color: var(--danger); }
+  </style>
+  </head>
 <body>
   <main class="admin-shell wizard-shell">
     <header class="admin-header"><div><a class="muted" href="dashboard.html">← Back to products</a><h1 id="heading">Publish Expert Advisor</h1><p class="muted">Create a complete product page for your customers.</p></div><button class="button secondary" id="logout">Log out</button></header>
@@ -33,9 +37,9 @@
     const selectedPlatform = () => document.querySelector('input[name="platform"]:checked').value;
     const setNotice = (message) => { notice.textContent = message || ""; };
     function renderImagePreviews() { imagePreview.innerHTML = state.images.map((url, index) => `<div class="image-preview-item"><img src="${esc(url)}" alt="Product image ${index + 1}"><span>Image ${index + 1}${index === 0 ? " · Primary" : ""}</span><button type="button" data-remove-image="${index}" aria-label="Remove image ${index + 1}">×</button></div>`).join(""); imagePreview.querySelectorAll("[data-remove-image]").forEach((button) => button.onclick = () => { state.images.splice(Number(button.dataset.removeImage), 1); renderImagePreviews(); updateImageStatus(); }); }
-    const updateImageStatus = () => { document.getElementById("imageStatus").textContent = `${state.images.length} image${state.images.length === 1 ? "" : "s"} uploaded.`; };
+    const updateImageStatus = () => { const status = document.getElementById("imageStatus"); status.className = "upload-status success"; status.textContent = `${state.images.length} image${state.images.length === 1 ? "" : "s"} uploaded.`; };
     function setStep(step) { currentStep = step; panels.forEach((panel, index) => panel.hidden = index !== step); stepButtons.forEach((button, index) => button.classList.toggle("active", index === step)); document.getElementById("progress").style.width = `${((step + 1) / panels.length) * 100}%`; if (step === 3) renderReview(); window.scrollTo({ top: 0, behavior: "smooth" }); }
-    function upload(file, kind, onDone) { const data = new FormData(); data.append(kind === "ea" ? "ea_file" : "image", file); if (kind === "ea") data.append("kind", "ea"); return fetch("/api/upload", { method: "POST", credentials: "same-origin", body: data }).then(async (response) => { const result = await response.json(); if (!response.ok) throw new Error(result.error || "Upload failed."); onDone(result.url); }); }
+    function upload(file, kind, onDone) { const data = new FormData(); data.append(kind === "ea" ? "ea_file" : "image", file); if (kind === "ea") data.append("kind", "ea"); return fetch("/api/upload", { method: "POST", credentials: "same-origin", body: data }).then(async (response) => { const result = await response.json(); if (response.status === 401) throw new Error("Your admin session has expired. Please log in again."); if (!response.ok) throw new Error(result.error || "Upload failed."); onDone(result.url); }); }
     name.oninput = () => { if (!editingSlug) state.slug = name.value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); };
     document.getElementById("eaFile").onchange = async (event) => { const file = event.target.files[0]; if (!file) return; const status = document.getElementById("eaStatus"); status.textContent = "Uploading EA ZIP…"; try { await upload(file, "ea", (url) => state.eaFileUrl = url); status.textContent = `EA ZIP uploaded: ${file.name}`; } catch (error) { status.textContent = error.message; event.target.value = ""; } };
     document.getElementById("productImages").onchange = async (event) => { const files = [...event.target.files]; if (!files.length) return; const status = document.getElementById("imageStatus"); status.textContent = `Uploading ${files.length} image${files.length === 1 ? "" : "s"}…`; try { for (const file of files) await upload(file, "image", (url) => { state.images.push(url); renderImagePreviews(); }); updateImageStatus(); } catch (error) { status.textContent = error.message; } event.target.value = ""; };
@@ -51,6 +55,20 @@
     form.onsubmit = async (event) => { event.preventDefault(); const error = validateStep(); if (error) { setNotice(error); return; } const payload = { name: name.value.trim(), slug: state.slug || name.value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), image_url: state.images[0], images: state.images, summary: document.getElementById("summary").value.trim(), blog_html: quill.root.innerHTML, platform: selectedPlatform(), version: document.getElementById("version").value.trim(), ea_file_url: state.eaFileUrl, pricing: state.pricing, is_free: state.isFree, status: "active" }; const button = document.getElementById("publish"); button.disabled = true; button.textContent = "Publishing…"; try { const response = await fetch(editingSlug ? `/api/products/${encodeURIComponent(editingSlug)}` : "/api/products", { method: editingSlug ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify(payload) }); const result = await response.json(); if (!response.ok) throw new Error(result.error || "Could not publish product."); location.href = "dashboard.html"; } catch (error) { setNotice(error.message); button.disabled = false; button.textContent = "Submit & Publish"; } };
     async function loadExisting() { if (!editingSlug) return; document.getElementById("heading").textContent = "Edit Expert Advisor"; const response = await fetch(`/api/products/${encodeURIComponent(editingSlug)}`, { credentials: "same-origin" }); if (!response.ok) return; const { product } = await response.json(); name.value = product.name; state.slug = product.slug; document.getElementById("summary").value = product.summary || ""; document.getElementById("version").value = product.version || "1.0.0"; const platform = document.querySelector(`input[name="platform"][value="${product.platform || "MT5"}"]`); if (platform) platform.checked = true; quill.root.innerHTML = product.blog_html || ""; state.images = parse(product.images_json, product.image_url ? [product.image_url] : []); state.eaFileUrl = product.ea_file_url || ""; state.pricing = parse(product.pricing_json, {}); state.isFree = Boolean(product.is_free); document.getElementById("isFree").checked = state.isFree; Object.keys(state.pricing).forEach((plan) => { const checkbox = document.querySelector(`[data-plan="${plan}"]`); if (checkbox) checkbox.checked = true; }); renderPriceFields(); renderImagePreviews(); updateImageStatus(); document.getElementById("eaStatus").textContent = state.eaFileUrl ? "EA ZIP uploaded." : "No EA file uploaded."; }
     setStep(0); loadExisting();
+  </script>
+  <script>
+    ["eaStatus", "imageStatus"].forEach((id) => {
+      const status = document.getElementById(id);
+      if (!status) return;
+      const syncStatusColor = () => {
+        const message = status.textContent.toLowerCase();
+        const isError = /unauthorized|expired|failed|invalid|too large|no file|could not/.test(message);
+        const isSuccess = /uploaded|attached/.test(message);
+        status.className = `upload-status ${isError ? "error" : isSuccess ? "success" : ""}`.trim();
+      };
+      new MutationObserver(syncStatusColor).observe(status, { childList: true, characterData: true, subtree: true });
+      syncStatusColor();
+    });
   </script>
 </body>
 </html>
