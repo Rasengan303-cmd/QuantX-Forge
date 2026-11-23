@@ -8,6 +8,10 @@
   <style>
     .upload-status.success { color: var(--green); }
     .upload-status.error { color: var(--danger); }
+    .category-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px 16px; padding:14px; border:1px solid var(--border); border-radius:8px; background:#0b1423; }
+    .category-grid label { display:flex; align-items:center; gap:8px; color:#d7e2f2; font-size:13px; }
+    .category-grid input { width:17px; height:17px; accent-color:var(--blue); }
+    @media(max-width:700px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
   </style>
   </head>
 <body>
@@ -29,7 +33,15 @@
     document.getElementById("logout").onclick = logout;
     const editingSlug = new URLSearchParams(location.search).get("slug");
     const form = document.getElementById("productForm"), notice = document.getElementById("notice"), name = document.getElementById("name"), imagePreview = document.getElementById("imagePreview");
-    const state = { slug: editingSlug || "", images: [], eaFileUrl: "", pricing: {}, isFree: false };
+    const state = { slug: editingSlug || "", images: [], eaFileUrl: "", pricing: {}, categories: [], isFree: false };
+    const categoryOptions = ["Expert advisor", "Indicator", "Grid", "Martingale", "SMC", "Breakout", "Trend", "Moving average", "Range", "Mean reversion", "Retracement", "Price action", "Scalping", "Swing", "Hedging", "Fibonacci", "Liquidity sweep"];
+    const categoryField = document.createElement("div");
+    categoryField.className = "field category-field";
+    categoryField.innerHTML = `<label>Categories <span class="required">*</span></label><small>Select at least one category that fits this product.</small><div class="category-grid">${categoryOptions.map((category) => `<label><input type="checkbox" value="${category}" data-category> ${category}</label>`).join("")}</div>`;
+    document.querySelector('[data-panel="0"] .wizard-actions').before(categoryField);
+    const categoryInputs = [...categoryField.querySelectorAll("[data-category]")];
+    const updateCategories = () => { state.categories = categoryInputs.filter((input) => input.checked).map((input) => input.value); };
+    categoryInputs.forEach((input) => input.onchange = updateCategories);
     const quill = new Quill("#editor", { theme: "snow", modules: { toolbar: [["bold", "italic", "underline", "strike"], [{ header: [2, 3, false] }], [{ list: "ordered" }, { list: "bullet" }], ["link", "image"]] } });
     const panels = [...document.querySelectorAll("[data-panel]")], stepButtons = [...document.querySelectorAll(".wizard-step")]; let currentStep = 0;
     const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[c]);
@@ -47,7 +59,7 @@
     document.getElementById("isFree").onchange = (event) => { state.isFree = event.target.checked; document.getElementById("paidPricing").classList.toggle("disabled", state.isFree); };
     document.querySelectorAll("[data-plan]").forEach((checkbox) => checkbox.onchange = () => { const plan = checkbox.dataset.plan; if (checkbox.checked) state.pricing[plan] = state.pricing[plan] || "100"; else delete state.pricing[plan]; renderPriceFields(); });
     function renderPriceFields() { document.getElementById("priceFields").innerHTML = Object.keys(state.pricing).map((plan) => `<div class="field price-field"><label>${plan[0].toUpperCase() + plan.slice(1)} Price (USD) <span class="required">*</span></label><input type="number" min="0" value="${esc(state.pricing[plan])}" data-price="${plan}"></div>`).join(""); document.querySelectorAll("[data-price]").forEach((input) => input.oninput = () => state.pricing[input.dataset.price] = input.value); }
-    function validateStep() { if (currentStep === 0 && (name.value.trim().length < 1 || document.getElementById("summary").value.trim().length < 1 || quill.getText().trim().length < 1 || !document.getElementById("version").value.trim())) return "Complete the title, summary, description, platform, and version."; if (currentStep === 1 && (!state.eaFileUrl || !state.images.length)) return "Upload one EA ZIP file and at least one product image."; if (currentStep === 2 && !state.isFree && !Object.keys(state.pricing).length) return "Select at least one access plan, or offer the EA for free."; return ""; }
+    function validateStep() { if (currentStep === 0 && (name.value.trim().length < 1 || document.getElementById("summary").value.trim().length < 1 || quill.getText().trim().length < 1 || !document.getElementById("version").value.trim())) return "Complete the title, summary, description, platform, and version."; if (currentStep === 0 && !state.categories.length) return "Select at least one category."; if (currentStep === 1 && (!state.eaFileUrl || !state.images.length)) return "Upload one EA ZIP file and at least one product image."; if (currentStep === 2 && !state.isFree && !Object.keys(state.pricing).length) return "Select at least one access plan, or offer the EA for free."; return ""; }
     function renderReview() { const plans = state.isFree ? "Free" : Object.entries(state.pricing).map(([key, value]) => `${key[0].toUpperCase() + key.slice(1)}: ${value} USD`).join(" · "); document.getElementById("review").innerHTML = `<div class="review-item"><span>Title</span><strong>${esc(name.value)}</strong></div><div class="review-item"><span>Platform</span><strong>${esc(selectedPlatform())}</strong></div><div class="review-item"><span>Version</span><strong>${esc(document.getElementById("version").value)}</strong></div><div class="review-item"><span>EA file</span><strong>1 ZIP file attached</strong></div><div class="review-item"><span>Product images</span><strong>${state.images.length} image${state.images.length === 1 ? "" : "s"} attached</strong></div><div class="review-item"><span>Pricing</span><strong>${esc(plans)}</strong></div>`; }
     document.querySelectorAll("[data-next]").forEach((button) => button.onclick = () => { const error = validateStep(); if (error) { setNotice(error); return; } setNotice(""); setStep(currentStep + 1); });
     document.querySelectorAll("[data-prev]").forEach((button) => button.onclick = () => { setNotice(""); setStep(currentStep - 1); });
@@ -55,6 +67,28 @@
     form.onsubmit = async (event) => { event.preventDefault(); const error = validateStep(); if (error) { setNotice(error); return; } const payload = { name: name.value.trim(), slug: state.slug || name.value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), image_url: state.images[0], images: state.images, summary: document.getElementById("summary").value.trim(), blog_html: quill.root.innerHTML, platform: selectedPlatform(), version: document.getElementById("version").value.trim(), ea_file_url: state.eaFileUrl, pricing: state.pricing, is_free: state.isFree, status: "active" }; const button = document.getElementById("publish"); button.disabled = true; button.textContent = "Publishing…"; try { const response = await fetch(editingSlug ? `/api/products/${encodeURIComponent(editingSlug)}` : "/api/products", { method: editingSlug ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify(payload) }); const result = await response.json(); if (!response.ok) throw new Error(result.error || "Could not publish product."); location.href = "dashboard.html"; } catch (error) { setNotice(error.message); button.disabled = false; button.textContent = "Submit & Publish"; } };
     async function loadExisting() { if (!editingSlug) return; document.getElementById("heading").textContent = "Edit Expert Advisor"; const response = await fetch(`/api/products/${encodeURIComponent(editingSlug)}`, { credentials: "same-origin" }); if (!response.ok) return; const { product } = await response.json(); name.value = product.name; state.slug = product.slug; document.getElementById("summary").value = product.summary || ""; document.getElementById("version").value = product.version || "1.0.0"; const platform = document.querySelector(`input[name="platform"][value="${product.platform || "MT5"}"]`); if (platform) platform.checked = true; quill.root.innerHTML = product.blog_html || ""; state.images = parse(product.images_json, product.image_url ? [product.image_url] : []); state.eaFileUrl = product.ea_file_url || ""; state.pricing = parse(product.pricing_json, {}); state.isFree = Boolean(product.is_free); document.getElementById("isFree").checked = state.isFree; Object.keys(state.pricing).forEach((plan) => { const checkbox = document.querySelector(`[data-plan="${plan}"]`); if (checkbox) checkbox.checked = true; }); renderPriceFields(); renderImagePreviews(); updateImageStatus(); document.getElementById("eaStatus").textContent = state.eaFileUrl ? "EA ZIP uploaded." : "No EA file uploaded."; }
     setStep(0); loadExisting();
+  </script>
+  <script>
+    const editorFetch = window.fetch.bind(window);
+    window.fetch = async (input, init = {}) => {
+      const requestUrl = typeof input === "string" ? input : input.url;
+      const method = String(init.method || (typeof input !== "string" ? input.method : "GET")).toUpperCase();
+      if (/\/api\/products(?:\/|$)/.test(requestUrl) && ["POST", "PUT"].includes(method) && typeof init.body === "string") {
+        try {
+          const payload = JSON.parse(init.body);
+          payload.categories = [...document.querySelectorAll("[data-category]:checked")].map((input) => input.value);
+          init.body = JSON.stringify(payload);
+        } catch { /* Let the original request handle invalid payloads. */ }
+      }
+      const response = await editorFetch(input, init);
+      if (/\/api\/products\//.test(requestUrl) && method === "GET" && response.ok) {
+        response.clone().json().then(({ product }) => {
+          const categories = Array.isArray(JSON.parse(product.categories_json || "[]")) ? JSON.parse(product.categories_json || "[]") : [];
+          document.querySelectorAll("[data-category]").forEach((input) => { input.checked = categories.includes(input.value); });
+        }).catch(() => {});
+      }
+      return response;
+    };
   </script>
   <script>
     ["eaStatus", "imageStatus"].forEach((id) => {

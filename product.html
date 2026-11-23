@@ -11,6 +11,29 @@
   <style>
     .image-lightbox{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:35px;background:#030711ee}.image-lightbox[hidden]{display:none}.image-lightbox img{max-width:min(94vw,1400px);max-height:90vh;width:auto;height:auto;object-fit:contain;border:1px solid #6b86a5;border-radius:8px;box-shadow:0 20px 90px #000}.lightbox-close,.lightbox-nav{position:absolute;z-index:2;display:grid;place-items:center;border:1px solid #8ca4c2;border-radius:50%;background:#0b1423dd;color:#fff;cursor:pointer}.lightbox-close{top:22px;right:25px;width:42px;height:42px;font-size:28px}.lightbox-nav{top:50%;width:48px;height:48px;font-size:34px;transform:translateY(-50%)}.lightbox-nav.previous{left:24px}.lightbox-nav.next{right:24px}.lightbox-close:hover,.lightbox-nav:hover{border-color:var(--blue);background:var(--blue);color:#06111f}.product-carousel-viewport img,.blog-content img{cursor:zoom-in}
   </style>
+  <style>
+    .product-page { max-width: 1440px; }
+    .product-content-layout { grid-template-columns: minmax(0, 1fr) 338px; gap: 56px; }
+    .blog-card { padding-left: 48px; padding-right: 48px; }
+    .product-aside { gap: 18px; }
+    .product-action-card { order: 1; }
+    .product-aside > .aside-card:not(.related-products-card) { order: 2; }
+    .related-products-card { order: 3; }
+    .product-cta { min-height: 68px; font-size: 17px; font-weight: 700; }
+    .product-cta span { font-size: 20px; }
+    @media (max-width: 900px) {
+      .product-page { max-width: 100%; }
+      .product-content-layout { grid-template-columns: 1fr; gap: 28px; }
+      .product-aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .product-action-card { order: 1; }
+      .product-aside > .aside-card:not(.related-products-card) { order: 2; }
+      .related-products-card { order: 3; }
+    }
+    @media (max-width: 700px) {
+      .product-aside { grid-template-columns: 1fr; }
+      .blog-card { padding-left: 21px; padding-right: 21px; }
+    }
+  </style>
 </head>
 <body>
   <main class="container product-page" id="productPage"><p class="product-error">Loading product…</p></main>
@@ -103,7 +126,7 @@
         const relatedCard = document.createElement("div");
         relatedCard.className = "aside-card related-products-card";
         relatedCard.innerHTML = '<h3>View other products</h3><div class="related-products-list"><p class="related-products-loading">Loading products...</p></div>';
-        aside.insertBefore(relatedCard, aside.firstElementChild);
+        aside.appendChild(relatedCard);
         const list = relatedCard.querySelector(".related-products-list");
         const currentSlug = new URLSearchParams(location.search).get("slug");
         fetch("/api/products?limit=40").then((response) => response.ok ? response.json() : null).then((result) => {

@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS products (
     ea_file_url TEXT,
     pricing_json TEXT NOT NULL DEFAULT '{}',
     is_free     INTEGER NOT NULL DEFAULT 0,
+    categories_json TEXT NOT NULL DEFAULT '[]',
     status      TEXT NOT NULL DEFAULT 'active',
     created_at  TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
