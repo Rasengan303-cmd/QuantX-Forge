@@ -6,6 +6,7 @@ if (menuToggle && navigation) {
   menuToggle.addEventListener("click", () => {
     const isOpen = navigation.classList.toggle("open");
     menuToggle.setAttribute("aria-expanded", isOpen);
+    if (!isOpen) navigation.querySelector(".nav-dropdown")?.removeAttribute("open");
   });
 
   // Close menu when a nav link is tapped
@@ -13,8 +14,39 @@ if (menuToggle && navigation) {
     link.addEventListener("click", () => {
       navigation.classList.remove("open");
       menuToggle.setAttribute("aria-expanded", "false");
+      navigation.querySelector(".nav-dropdown")?.removeAttribute("open");
     });
   });
+
+  const servicesDropdown = navigation.querySelector(".nav-dropdown");
+  if (servicesDropdown) {
+    const desktopPointer = window.matchMedia("(min-width: 701px) and (hover: hover)");
+    let dropdownCloseTimer;
+    servicesDropdown.addEventListener("pointerenter", () => {
+      window.clearTimeout(dropdownCloseTimer);
+      if (desktopPointer.matches) servicesDropdown.open = true;
+    });
+    servicesDropdown.addEventListener("pointerleave", () => {
+      if (!desktopPointer.matches || servicesDropdown.contains(document.activeElement)) return;
+      window.clearTimeout(dropdownCloseTimer);
+      dropdownCloseTimer = window.setTimeout(() => {
+        if (!servicesDropdown.matches(":hover") && !servicesDropdown.contains(document.activeElement)) servicesDropdown.open = false;
+      }, 320);
+    });
+    servicesDropdown.addEventListener("focusin", () => { servicesDropdown.open = true; });
+    servicesDropdown.addEventListener("focusout", (event) => {
+      if (!servicesDropdown.contains(event.relatedTarget)) servicesDropdown.open = false;
+    });
+    servicesDropdown.querySelector("summary")?.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        servicesDropdown.open = false;
+        servicesDropdown.querySelector("summary")?.focus();
+      }
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (!servicesDropdown.contains(event.target)) servicesDropdown.open = false;
+    });
+  }
 }
 
 // Reveal homepage sections as they enter the viewport without adding a framework.
