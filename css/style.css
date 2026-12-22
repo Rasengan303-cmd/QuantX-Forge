@@ -1485,6 +1485,7 @@ body { background: var(--bg); color: var(--text); }
 .header { background: #f5f2ecef; border-bottom-color: #d8d1c588; }
 .navigation { color: #49525d; }
 .navigation > a:hover, .nav-dropdown > summary:hover { color: var(--blue); }
+.navigation > .nav-cta:hover { color: #fff; }
 .nav-submenu { border-color: var(--border); background: #fffefa; box-shadow: 0 16px 36px #3730271c; }
 .nav-submenu a { color: #49525d; }
 .nav-submenu a:hover { background: #f0ece4; color: var(--blue); }
